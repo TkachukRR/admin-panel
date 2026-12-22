@@ -34,6 +34,7 @@
   border-radius: 6px;
   position: relative;
   padding: 26px;
+  outline: none;
 
   &__btn--close {
     position: absolute;
@@ -41,6 +42,7 @@
     right: 26px;
     background: none;
     border: none;
+    cursor: pointer;
   }
 }
 
@@ -68,5 +70,76 @@
     float: right;
     background-color: var(--bg-msg-success);
     box-shadow: var(--shadow-msg-success);
+  }
+}
+
+// Tablet: the table keeps the full width and the form is a drawer over it.
+@media (max-width: 1024px) {
+  .container {
+    align-items: flex-start;
+    padding: 24px;
+  }
+
+  .wrapper {
+    display: block;
+  }
+
+  .users__button {
+    position: static;
+    display: block;
+    margin: 0 0 16px auto;
+    transform: none;
+  }
+
+  .user-form {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: 2;
+    width: min(420px, 100%);
+    border-radius: 0;
+    box-shadow: 0 0 40px #523f6940;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .message {
+    position: fixed;
+    top: auto;
+    bottom: 16px;
+    left: 16px;
+    right: 16px;
+    z-index: 3;
+    width: auto;
+    transform: none;
+    pointer-events: none;
+
+    &--error,
+    &--success {
+      width: min(281px, 100%);
+      padding: 14px 18px;
+    }
+  }
+}
+
+// Phone: the form covers the whole screen, so the page behind it is hidden
+// from the keyboard and screen readers too.
+@media (max-width: 600px) {
+  .container {
+    padding: 16px;
+  }
+
+  .user-form {
+    width: 100%;
+    padding: 20px 16px;
+
+    &__btn--close {
+      top: 12px;
+      right: 8px;
+      padding: 10px;
+    }
+  }
+
+  .wrapper--form-open .users {
+    visibility: hidden;
   }
 }

@@ -175,6 +175,31 @@ describe('MainPageComponent (users table + form)', () => {
     expect(el().querySelector('.message')).toBeNull();
   });
 
+  it('moves focus into the form and returns it to the row; Escape closes the form', async () => {
+    document.body.append(el());
+    await step(2000);
+    const row = rows()[3] as HTMLElement;
+    row.focus();
+    row.click();
+    await step(0);
+    const panel = el().querySelector<HTMLElement>('.user-form')!;
+    expect(document.activeElement).toBe(panel);
+
+    panel.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await step(0);
+    expect(el().querySelector('.user-form')).toBeNull();
+    expect(document.activeElement).toBe(row);
+
+    // A deleted row cannot take focus back.
+    row.click();
+    await step(1000);
+    button('Delete').click();
+    await step(0);
+    button('Yes, delete').click();
+    await step(1000);
+    expect(document.activeElement).toBe(button('Create User'));
+  });
+
   it('asks before deleting and lets the user cancel', async () => {
     document.body.append(el());
     await step(2000);

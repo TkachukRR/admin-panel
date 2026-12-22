@@ -1,6 +1,6 @@
 <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="form">
   <fieldset class="form__fieldset">
-    <legend class="form__title">{{ formTitle() }}</legend>
+    <legend class="form__title">{{ title() }}</legend>
 
     @for (field of textFields; track field.name) {
       <div class="form__field field">
@@ -69,7 +69,7 @@
       </div>
     }
 
-    @if (formState() === FormState.create) {
+    @if (isNew()) {
       <button type="submit" class="form__submit btn" [disabled]="userForm.invalid || saving()">
         {{ saving() ? 'Creating…' : 'Create' }}
       </button>

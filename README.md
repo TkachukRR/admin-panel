@@ -10,6 +10,7 @@ A small Angular 22 admin panel for managing users: a users table with skeleton l
 
 - **Responsive.** On a phone the table turns into cards and the form covers the screen; on a tablet the form is a drawer over the table.
 - **Users table** with Username, First name, Last name, Email and Type columns. Click a row, or focus it with Tab and press Enter or Space, to open the user in the edit form.
+- **Search, filter and sorting.** Search over name, username and email, a filter by type, and column headers that sort ascending, descending and back to the original order. All of it is one `computed` signal over the list.
 - **Skeleton loading.** 10 placeholder rows are shown until the list arrives (the mock API answers after 2 s). If there are no users, the table says so.
 - **Create / edit / delete** in one reactive form (`FormBuilder`), with the title switching between "Create new user" and the selected user's name. The form closes only after the mock API confirms the change; on an error it stays open with everything that was typed. Delete asks for confirmation.
 - **Validation:**
@@ -44,7 +45,7 @@ The app was written in 2023 for Angular 16. In December 2026 it was updated to A
 | After the last user was deleted, the table showed loading skeletons forever: an empty list was treated as "still loading". | A separate `loaded` signal and an empty state. |
 | No layout for small screens: at 390 px the table was cut off and the form opened outside the screen, so a tap on a row seemed to do nothing. | Cards and a full-screen form on phones, a drawer on tablets. Focus moves into the form and back to the row; Escape closes it. |
 | All 12 demo users were "Matthew Perry", the page had no title, a third of the screen stayed empty, and errors read like `Error: only a-zA-Z0-9 minlength 8`. | Different fictional users, a title with totals, a full-width table, role badges, and one plain sentence per field error, linked to its field with `aria-describedby`. |
-| 10 tests, coverage only for the files the tests imported. | Vitest, 42 tests, coverage over every file in `src/app` (97% statements) with a 90% gate in CI. |
+| 10 tests, coverage only for the files the tests imported. | Vitest, 46 tests, coverage over every file in `src/app` (97% statements) with a 90% gate in CI. |
 
 ## Tech stack
 

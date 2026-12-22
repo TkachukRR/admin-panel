@@ -1,7 +1,14 @@
 <div class="container">
   <div class="wrapper">
     <div class="users">
-      <button type="button" class="users__button btn" (click)="onCreateUser()">Create User</button>
+      <button
+        type="button"
+        class="users__button btn"
+        [disabled]="saving()"
+        (click)="onCreateUser()"
+      >
+        Create User
+      </button>
       <app-user-list></app-user-list>
     </div>
     @if (formVisible() || selectedUserName()) {
@@ -10,6 +17,7 @@
           type="button"
           class="user-form__btn--close"
           aria-label="Close the form"
+          [disabled]="saving()"
           (click)="onClose()"
         >
           <svg
@@ -36,7 +44,7 @@
             <path class="b" d="M0,0H24V24H0Z" />
           </svg>
         </button>
-        <app-edit-create-form></app-edit-create-form>
+        <app-edit-create-form (closed)="onClose()"></app-edit-create-form>
       </div>
     }
     @if (message().info) {

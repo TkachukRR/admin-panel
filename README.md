@@ -9,16 +9,17 @@ A small Angular 22 admin panel for managing users: a users table with skeleton l
 ## Features
 
 - **Users table** with Username, First name, Last name, Email and Type columns. Click a row, or focus it with Tab and press Enter or Space, to open the user in the edit form.
-- **Skeleton loading.** 10 placeholder rows are shown until the list arrives (the mock API answers after 2 s).
-- **Create / edit / delete** in one reactive form (`FormBuilder`), with the title switching between "Create new user" and the selected user's name.
+- **Skeleton loading.** 10 placeholder rows are shown until the list arrives (the mock API answers after 2 s). If there are no users, the table says so.
+- **Create / edit / delete** in one reactive form (`FormBuilder`), with the title switching between "Create new user" and the selected user's name. The form closes only after the mock API confirms the change; on an error it stays open with everything that was typed. Delete asks for confirmation.
 - **Validation:**
   - username: required, at least 8 characters, Latin letters and digits only;
   - first and last name: required, Latin or Cyrillic letters only (including Ukrainian і, ї, є, ґ);
   - email: required, valid email;
   - user type: Administrator or Driver;
   - password: required, at least one uppercase letter, one lowercase letter, one digit and one special character (`@#$!%*?&`), only Latin letters, digits and these characters; the form lists only the rules that are not met yet;
+  - passwords are hidden by default, with a "Show passwords" toggle;
   - repeat password: required and must match the password (form-level `passwordsMatchValidator`; Save and Create stay disabled until it matches).
-- **Notifications.** Success / error messages that hide automatically after 3 s; a new message restarts the timer. Mock API errors (for example a taken username) are shown as error messages.
+- **Notifications.** Success / error messages that hide automatically after 3 s; a new message restarts the timer. Mock API errors are shown as error messages; a taken username is also marked on its field.
 - **Signals-based state** in `UsersService` (`signal`, `computed`, `toObservable` from `@angular/core/rxjs-interop`), with RxJS `switchMap` to load the selected user.
 - **Mock API** (`StorageService`): in-memory CRUD that returns RxJS observables with `delay()` to imitate HTTP latency.
 
@@ -36,7 +37,9 @@ The app was written in 2023 for Angular 16. In December 2026 it was updated to A
 | Ukrainian first and last names were rejected (the pattern had no і, ї, є, ґ). | The pattern accepts them; a unit test covers it. |
 | The password hint listed every rule even when most were met, and did not say which characters are allowed. | The form lists only the rules that are not met yet. |
 | Lighthouse accessibility 0.87: white on the blue button 3.33:1, grey table headers 2.45:1, white on the success message 2.36:1 and on the Delete button 3.47:1; no `main` landmark, an unnamed close button; the users table worked only with a mouse. | Darker colors that reach 4.5:1, a `main` landmark, a named close button, rows that take focus and open with Enter or Space. Accessibility 1.00, SEO 0.90 → 1.00, pa11y WCAG 2.2 AA passes ([ADR 0003](docs/adr/0003-wcag-aa-contrast.md)). |
-| 10 tests, coverage only for the files the tests imported. | Vitest, 35 tests, coverage over every file in `src/app` (96.6% statements) with a 90% gate in CI. |
+| The form closed before the mock API answered. Renaming to a taken username lost the edit, and closing the form also cleared the error message. | `UsersService` returns the request as an observable; the form closes on success and keeps the data on an error. |
+| After the last user was deleted, the table showed loading skeletons forever: an empty list was treated as "still loading". | A separate `loaded` signal and an empty state. |
+| 10 tests, coverage only for the files the tests imported. | Vitest, 41 tests, coverage over every file in `src/app` (97% statements) with a 90% gate in CI. |
 
 ## Tech stack
 

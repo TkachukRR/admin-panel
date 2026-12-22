@@ -1,7 +1,4 @@
 .form {
-  & * {
-  }
-
   &__fieldset {
     margin: 2.5px 0 0;
     padding: 0;
@@ -33,6 +30,16 @@
     background-color: var(--bg-btn-secondary);
   }
 
+  &__confirm-text {
+    margin-bottom: 16px;
+    overflow-wrap: anywhere;
+  }
+
+  &__cancel {
+    color: var(--txt-primary);
+    background-color: var(--bg-page);
+  }
+
   &__save {
     background-color: var(--bg-btn-primary);
   }
@@ -43,7 +50,20 @@
   flex-direction: column;
   gap: 1px;
 
-  &__lable {
+  &__row {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  &__toggle {
+    border: none;
+    background: none;
+    color: var(--bg-btn-primary);
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+      text-decoration: underline;
+    }
   }
 
   &__input,

@@ -28,6 +28,9 @@
               {{ userForm.get('nick')?.getError('pattern')?.['requiredPattern'].slice(3, -4) }}
             </span>
           }
+          @if (userForm.get('nick')?.getError('taken')) {
+            <span>this username is already taken </span>
+          }
           @if (userForm.get('nick')?.getError('minlength')) {
             <span
               >minlength
@@ -153,10 +156,21 @@
     </div>
 
     <div class="form__field field">
-      <label class="field__label" for="password">Password</label>
+      <div class="field__row">
+        <label class="field__label" for="password">Password</label>
+        <button
+          type="button"
+          class="field__toggle"
+          [attr.aria-pressed]="passwordVisible()"
+          (click)="passwordVisible.set(!passwordVisible())"
+        >
+          Show passwords
+        </button>
+      </div>
       <input
         class="field__input"
-        type="text"
+        [type]="passwordVisible() ? 'text' : 'password'"
+        autocomplete="new-password"
         id="password"
         formControlName="password"
         required
@@ -183,7 +197,8 @@
       <label class="field__label" for="repeatPassword">Repeat password</label>
       <input
         class="field__input"
-        type="text"
+        [type]="passwordVisible() ? 'text' : 'password'"
+        autocomplete="new-password"
         id="repeatPassword"
         formControlName="repeatPassword"
         required
@@ -213,18 +228,47 @@
     </div>
 
     @if (formState() === FormState.create) {
-      <button type="submit" class="form__submit btn" [disabled]="userForm.invalid">Create</button>
+      <button type="submit" class="form__submit btn" [disabled]="userForm.invalid || saving()">
+        {{ saving() ? 'Creating…' : 'Create' }}
+      </button>
+    } @else if (confirmingDelete()) {
+      <div class="form__confirm" role="group" aria-labelledby="confirm-text">
+        <p id="confirm-text" class="form__confirm-text">
+          Delete {{ selectedName() }}? This cannot be undone.
+        </p>
+        <div class="form__buttons">
+          <button
+            #cancelButton
+            type="button"
+            class="form__cancel btn"
+            [disabled]="saving()"
+            (click)="onCancelDelete()"
+          >
+            Cancel
+          </button>
+          <button type="button" class="form__delete btn" [disabled]="saving()" (click)="onDelete()">
+            {{ saving() ? 'Deleting…' : 'Yes, delete' }}
+          </button>
+        </div>
+      </div>
     } @else {
       <div class="form__buttons">
         <button
+          #deleteButton
           type="button"
           class="form__delete btn"
-          (click)="onDelete()"
-          [disabled]="userForm.invalid"
+          [disabled]="loading() || saving()"
+          (click)="confirmingDelete.set(true)"
         >
           Delete
         </button>
-        <button type="submit" class="form__save btn" [disabled]="userForm.invalid">Save</button>
+        <button
+          type="submit"
+          class="form__save btn"
+          [disabled]="userForm.invalid || loading() || saving()"
+        >
+          {{ saving() ? 'Saving…' : 'Save' }}
+        </button>
       </div>
     }
   </fieldset>

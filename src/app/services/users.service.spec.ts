@@ -4,6 +4,7 @@ import { UsersService } from './users.service';
 import { UserType } from '../enums/user-type';
 import { MessageType } from '../enums/message-type';
 import { User } from '../interfaces/user';
+import { UsernameTakenError } from './username-taken.error';
 
 // Angular 16 runs effects (and so toObservable()) during a component's change detection.
 @Component({
@@ -68,6 +69,21 @@ describe('UsersService', () => {
     vi.advanceTimersByTime(3000);
   });
 
+  it('still loads the next user after a request for a user failed', () => {
+    createService();
+    vi.advanceTimersByTime(2000);
+    const host = TestBed.createComponent(EffectFlushHostComponent);
+    service.selectedName.set('nobody');
+    host.detectChanges();
+    expect(service.message().info).toBe('User nobody not found');
+    expect(service.loadingUserInfo()).toBe(false);
+
+    service.selectedName.set('mperry1994');
+    TestBed.tick();
+    vi.advanceTimersByTime(1000);
+    expect(service.userSelected().nick).toBe('mperry1994');
+  });
+
   it('createUser and deleteUser update the allUsers signal', () => {
     createService();
     vi.advanceTimersByTime(2000);
@@ -80,12 +96,14 @@ describe('UsersService', () => {
       type: UserType.Driver,
     };
 
-    service.createUser(user);
+    service.createUser(user).subscribe();
+    expect(service.saving()).toBe(true);
     vi.advanceTimersByTime(1000);
+    expect(service.saving()).toBe(false);
     expect(service.allUsers()[0]).toEqual(user);
     expect(service.allUsers().length).toBe(13);
 
-    service.deleteUser(user.nick);
+    service.deleteUser(user.nick).subscribe();
     vi.advanceTimersByTime(1000);
     expect(service.allUsers().some(u => u.nick === 'jdoe12345')).toBe(false);
     expect(service.message().info).toBe('User deleted');
@@ -97,14 +115,18 @@ describe('UsersService', () => {
     vi.advanceTimersByTime(2000);
     const existing = service.allUsers()[0];
 
-    service.createUser({ ...existing });
+    const failed: Error[] = [];
+    const observer = { error: (error: Error) => failed.push(error) };
+    service.createUser({ ...existing }).subscribe(observer);
+    expect(failed[0]).toBeInstanceOf(UsernameTakenError);
+    expect(service.saving()).toBe(false);
     expect(service.message()).toEqual({
       type: MessageType.error,
-      info: `User name ${existing.nick} exist`,
+      info: `Username ${existing.nick} is already taken`,
     });
     expect(service.allUsers().length).toBe(12);
 
-    service.deleteUser('nobody');
+    service.deleteUser('nobody').subscribe(observer);
     expect(service.message()).toEqual({ type: MessageType.error, info: 'User nobody not found' });
   });
 
@@ -113,7 +135,9 @@ describe('UsersService', () => {
     vi.advanceTimersByTime(2000);
     const [first, second] = service.allUsers();
 
-    service.updateUser(first.nick, { ...first, nick: second.nick });
+    service
+      .updateUser(first.nick, { ...first, nick: second.nick })
+      .subscribe({ error: () => undefined });
     expect(service.message().type).toBe(MessageType.error);
     expect(service.allUsers()[0].nick).toBe(first.nick);
   });
@@ -122,7 +146,7 @@ describe('UsersService', () => {
     createService();
     vi.advanceTimersByTime(2000); // "All users loaded" at 2000, its timer fires at 5000
     vi.advanceTimersByTime(1000);
-    service.deleteUser(service.allUsers()[0].nick);
+    service.deleteUser(service.allUsers()[0].nick).subscribe();
     vi.advanceTimersByTime(1000); // "User deleted" at 4000
 
     vi.advanceTimersByTime(1100); // 5100: the first timer must not have hidden it

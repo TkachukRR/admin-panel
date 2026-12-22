@@ -58,7 +58,7 @@ describe('StorageService', () => {
     expect(users[0]).toEqual(newUser);
     let error: Error | undefined;
     storage.createUser(newUser).subscribe({ error: (e: Error) => (error = e) });
-    expect(error?.message).toBe('User name jdoe12345 exist');
+    expect(error?.message).toBe('Username jdoe12345 is already taken');
   });
 
   it('updateUser replaces the stored user and deleteUser removes it', () => {

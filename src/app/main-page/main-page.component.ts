@@ -19,15 +19,22 @@ export class MainPageComponent {
   public selectedUserName = this._userService.selectedName;
   public message = this._userService.message;
 
+  public saving = this._userService.saving;
+
   public formVisible = signal(false);
 
   public onCreateUser() {
+    // Already creating: keep what is typed.
+    if (this.formVisible() && !this.selectedUserName()) return;
+
+    this._userService.clearError();
     this.selectedUserName.set('');
     this.selectedUser.set({} as User);
     this.formVisible.set(true);
   }
 
   public onClose() {
+    this._userService.clearError();
     this.selectedUserName.set('');
     this.selectedUser.set({} as User);
     this.formVisible.set(false);

@@ -2,7 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { User } from '../interfaces/user';
 import { StorageService } from './storage.service';
-import { map, of, switchMap, tap } from 'rxjs';
+import { catchError, defer, finalize, map, Observable, of, switchMap, tap } from 'rxjs';
 import { UserResponse } from '../interfaces/user-response';
 import { Message } from '../interfaces/message';
 import { MessageType } from '../enums/message-type';
@@ -18,51 +18,42 @@ export class UsersService {
   public selectedName = signal<string>('');
   public userSelected = signal<User>({} as User);
 
+  /** False until the first list arrives: tells "still loading" from "no users". */
+  public loaded = signal(false);
   public loadingUserInfo = signal(false);
+  /** True while a create, update or delete request is running. */
+  public saving = signal(false);
   public message = signal<Message>({} as Message);
 
   private _allUsersSub = this._store
     .getAll()
-    .pipe(
-      map((users: UserResponse[]) => users.map(user => this.convertToUser(user))),
-      tap(users => {
-        this.allUsers.set(users);
-        this.notify(MessageType.success, 'All users loaded');
-        return;
-      })
-    )
-    .subscribe();
+    .pipe(map((users: UserResponse[]) => users.map(user => this.convertToUser(user))))
+    .subscribe(users => {
+      this.allUsers.set(users);
+      this.loaded.set(true);
+      this.notify(MessageType.success, 'All users loaded');
+    });
 
   private _userSelectedSub = toObservable(this.selectedName)
     .pipe(
-      tap(selectedName => {
-        if (selectedName) {
-          this.loadingUserInfo.set(true);
-          this.notify(MessageType.success, 'loading user info', false);
-        }
-      }),
+      tap(selectedName => this.loadingUserInfo.set(!!selectedName)),
       switchMap(selectedName => {
-        if (!selectedName) {
-          this.clearMessage();
-          return of({} as UserResponse);
-        }
+        if (!selectedName) return of({} as User);
 
-        return this._store.getUser(selectedName);
-      }),
-      map(user => {
-        this.userSelected.set(this.convertToUser(user));
-        return this.convertToUser(user);
-      }),
-      tap(user => {
-        if (user.nick) {
-          this.loadingUserInfo.set(false);
-          this.notify(MessageType.success, 'user info loaded');
-          return;
-        }
-        this.clearMessage();
+        return this._store.getUser(selectedName).pipe(
+          map(user => this.convertToUser(user)),
+          // Handled here, so that one failed request does not end the outer stream.
+          catchError((error: Error) => {
+            this.notify(MessageType.error, error.message, false);
+            return of({} as User);
+          })
+        );
       })
     )
-    .subscribe();
+    .subscribe(user => {
+      this.userSelected.set(user);
+      this.loadingUserInfo.set(false);
+    });
 
   private _messageTimer?: ReturnType<typeof setTimeout>;
 
@@ -104,39 +95,46 @@ export class UsersService {
     };
   }
 
-  public updateUser(nick: string, user: User) {
-    const userResp = this.convertToUserResponse(user);
-    this._store.updateUser(nick, userResp).subscribe({
-      next: updatedUser => {
-        this.allUsers.set(
-          this.allUsers().map(user => (user.nick === nick ? this.convertToUser(updatedUser) : user))
-        );
-        this.notify(MessageType.success, 'User info updated');
-      },
-      error: (error: Error) => this.notify(MessageType.error, error.message, false),
+  /** The list and the message are updated here; the caller gets the result or the error. */
+  public updateUser(nick: string, user: User): Observable<User> {
+    return this.save(this._store.updateUser(nick, this.convertToUserResponse(user)), updated => {
+      this.allUsers.update(users => users.map(item => (item.nick === nick ? updated : item)));
+      this.notify(MessageType.success, 'User info updated');
     });
   }
 
   /** Deletes by the stored username, not by the (possibly edited) form value. */
-  public deleteUser(nick: string) {
-    this._store.deleteUser(nick).subscribe({
-      next: deletedUser => {
-        this.allUsers.set(this.allUsers().filter(user => user.nick !== deletedUser.username));
-        this.notify(MessageType.success, 'User deleted');
-      },
-      error: (error: Error) => this.notify(MessageType.error, error.message, false),
+  public deleteUser(nick: string): Observable<User> {
+    return this.save(this._store.deleteUser(nick), deleted => {
+      this.allUsers.update(users => users.filter(user => user.nick !== deleted.nick));
+      this.notify(MessageType.success, 'User deleted');
     });
   }
 
-  public createUser(user: User) {
-    const newUser = this.convertToUserResponse(user);
-
-    this._store.createUser(newUser).subscribe({
-      next: created => {
-        this.allUsers.set([this.convertToUser(created), ...this.allUsers()]);
-        this.notify(MessageType.success, 'Created new user');
-      },
-      error: (error: Error) => this.notify(MessageType.error, error.message, false),
+  public createUser(user: User): Observable<User> {
+    return this.save(this._store.createUser(this.convertToUserResponse(user)), created => {
+      this.allUsers.update(users => [created, ...users]);
+      this.notify(MessageType.success, 'Created new user');
     });
+  }
+
+  /** Error messages stay until the next message or until the form is closed. */
+  public clearError() {
+    if (this.message().type === MessageType.error) this.clearMessage();
+  }
+
+  /** Runs a mock API request with the `saving` flag on and reports its error as a message. */
+  private save(request: Observable<UserResponse>, onSuccess: (user: User) => void) {
+    return defer(() => {
+      this.saving.set(true);
+      return request;
+    }).pipe(
+      map(user => this.convertToUser(user)),
+      tap({
+        next: onSuccess,
+        error: (error: Error) => this.notify(MessageType.error, error.message, false),
+      }),
+      finalize(() => this.saving.set(false))
+    );
   }
 }

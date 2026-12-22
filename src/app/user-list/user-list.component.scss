@@ -48,6 +48,18 @@
     }
   }
 
+  &__row--empty {
+    display: block;
+  }
+
+  &__empty {
+    display: block;
+    padding: 48px 26px;
+    text-align: center;
+    color: var(--txt-secondary);
+    background-color: var(--bg-component);
+  }
+
   &__item {
     &--head {
       padding: 24px 5px 15px;

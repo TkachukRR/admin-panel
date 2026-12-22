@@ -1,13 +1,26 @@
-import { Component, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import {
+  afterNextRender,
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  ElementRef,
+  inject,
+  Injector,
+  output,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { FormState } from '../enums/form-state';
 import { UserType } from '../enums/user-type';
 import { UsersService } from '../services/users.service';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { User } from '../interfaces/user';
-import { MainPageComponent } from '../main-page/main-page.component';
 import { passwordsMatchValidator } from '../validators/passwords-match.validator';
 import { NgClass } from '@angular/common';
+import { Observable } from 'rxjs';
+import { UsernameTakenError } from '../services/username-taken.error';
 
 /** Password rules with the hint shown when a rule is not met. */
 export const PASSWORD_RULES: { test: RegExp; hint: string }[] = [
@@ -31,13 +44,25 @@ export const NAME_PATTERN = /^[a-zA-Zа-яА-ЯіїєґІЇЄҐёЁ]+$/;
 export class EditCreateFormComponent {
   private _fb = inject(FormBuilder);
   private _us = inject(UsersService);
-  private _mp = inject(MainPageComponent);
+  private _injector = inject(Injector);
+
+  /** Emitted when the request succeeded and the form is no longer needed. */
+  public closed = output<void>();
 
   private userSelected = this._us.userSelected;
   private selectedName = this._us.selectedName;
 
   public formState = signal<FormState | null>(null);
   public loading = this._us.loadingUserInfo;
+  public saving = this._us.saving;
+  public passwordVisible = signal(false);
+  public confirmingDelete = signal(false);
+
+  private deleteButton = viewChild<ElementRef<HTMLButtonElement>>('deleteButton');
+  private cancelButton = viewChild<ElementRef<HTMLButtonElement>>('cancelButton');
+  // The confirmation replaces the button that had focus, so focus moves to the safe choice.
+  private _focusCancel = effect(() => this.cancelButton()?.nativeElement.focus());
+
   public formTitle = computed(() => {
     switch (this.formState()) {
       case FormState.create:
@@ -77,10 +102,13 @@ export class EditCreateFormComponent {
   );
 
   selectedUser$ = toObservable(this.userSelected).subscribe((user: User) => {
-    this.userForm.patchValue({ ...user, repeatPassword: user.password });
+    // reset() also clears the errors left from the previous user.
+    this.userForm.reset({ ...user, repeatPassword: user.password });
+    this.passwordVisible.set(false);
   });
 
   selectedName$ = toObservable(this.selectedName).subscribe(name => {
+    this.confirmingDelete.set(false);
     if (name === '') this.formState.set(FormState.create);
     else this.formState.set(FormState.edit);
   });
@@ -94,7 +122,7 @@ export class EditCreateFormComponent {
   }
 
   public onSubmit() {
-    if (this.userForm.invalid) return;
+    if (this.userForm.invalid || this.saving() || this.loading()) return;
 
     switch (this.formState()) {
       case FormState.create:
@@ -108,18 +136,34 @@ export class EditCreateFormComponent {
   }
 
   public onCreate() {
-    this._us.createUser(this.userForm.value);
-    this._mp.onClose();
+    this.closeOnSuccess(this._us.createUser(this.userForm.value));
+  }
+
+  public onCancelDelete() {
+    this.confirmingDelete.set(false);
+    afterNextRender(() => this.deleteButton()?.nativeElement.focus(), {
+      injector: this._injector,
+    });
   }
 
   public onDelete() {
-    this._us.deleteUser(this.selectedName());
-    this._mp.onClose();
+    this.closeOnSuccess(this._us.deleteUser(this.selectedName()));
   }
 
   public onSave() {
-    this._us.updateUser(this.selectedName(), this.userForm.value);
-    this._mp.onClose();
+    this.closeOnSuccess(this._us.updateUser(this.selectedName(), this.userForm.value));
+  }
+
+  /** On an error the form stays open with everything that was typed. */
+  private closeOnSuccess(request: Observable<User>) {
+    request.subscribe({
+      next: () => this.closed.emit(),
+      error: (error: Error) => {
+        if (error instanceof UsernameTakenError) {
+          this.userForm.get('nick')?.setErrors({ taken: true });
+        }
+      },
+    });
   }
 
   protected readonly FormState = FormState;

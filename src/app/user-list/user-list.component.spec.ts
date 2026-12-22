@@ -119,7 +119,9 @@ describe('UserListComponent (search, filter, sorting, pages)', () => {
 
   it('shows the last page that is left when the current one disappears', () => {
     pageButton('Page 5').click();
-    TestBed.inject(UsersService).allUsers.update(users => users.slice(0, 40));
+    const users = TestBed.inject(UsersService);
+    for (const { nick } of users.allUsers().slice(40)) users.deleteUser(nick).subscribe();
+    vi.advanceTimersByTime(1000);
     fixture.detectChanges();
     expect(range()).toBe('31–40 of 40');
   });

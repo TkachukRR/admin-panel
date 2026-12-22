@@ -25,7 +25,7 @@ A small Angular 22 admin panel for managing users: a users table with skeleton l
 - **Notifications.** Success messages hide after 3 s; error messages stay until the next message or until the form is closed. Both are announced to screen readers.
 - **Animations** are CSS only and turn off with `prefers-reduced-motion`.
 - **Errors.** Mock API errors are shown as error messages; a taken username is also marked on its field.
-- **Signals-based state** in `UsersService` (`signal`, `computed`, `toObservable` from `@angular/core/rxjs-interop`), with RxJS `switchMap` to load the selected user.
+- **Signals-based state** in `UsersService`: components get read-only signals and call its methods; RxJS `switchMap` loads the selected user.
 - **Mock API** (`StorageService`): in-memory CRUD that returns RxJS observables with `delay()` to imitate HTTP latency.
 
 ## Problems and solutions
@@ -94,7 +94,9 @@ src/app/
 ├── app.config.ts         # zoneless change detection, router
 ├── app.routes.ts         # /users (lazy), '' redirects to /users
 ├── services/
-│   ├── users.service.ts    # signals-based state and CRUD actions
+│   ├── users.service.ts    # users, the selected user and CRUD actions as signals
+│   ├── message.service.ts  # the message at the bottom of the page
+│   ├── user.mapper.ts      # API fields <-> User model
 │   ├── storage.service.ts  # in-memory mock API with delays
 │   └── demo-users.ts       # fictional demo users
 ├── interfaces/           # User, UserResponse, Message

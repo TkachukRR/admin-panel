@@ -1,0 +1,48 @@
+<nav class="pagination" aria-label="Pages">
+  <label class="pagination__size">
+    Rows per page
+    <select
+      class="pagination__select"
+      [value]="pageSize()"
+      (change)="pageSize.set(+$any($event.target).value)"
+    >
+      @for (size of pageSizes; track size) {
+        <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+      }
+    </select>
+  </label>
+  <p class="pagination__range" role="status">{{ range() }}</p>
+  @if (pageCount() > 1) {
+    <div class="pagination__pages">
+      <button
+        type="button"
+        class="pagination__button"
+        aria-label="Previous page"
+        [disabled]="page() === 1"
+        (click)="pageChange.emit(page() - 1)"
+      >
+        ‹
+      </button>
+      @for (number of pages(); track number) {
+        <button
+          type="button"
+          class="pagination__button"
+          [attr.aria-label]="'Page ' + number"
+          [attr.aria-current]="number === page() ? 'page' : null"
+          (click)="pageChange.emit(number)"
+        >
+          {{ number }}
+        </button>
+      }
+      <button
+        type="button"
+        class="pagination__button"
+        aria-label="Next page"
+        [disabled]="page() === pageCount()"
+        (click)="pageChange.emit(page() + 1)"
+      >
+        ›
+      </button>
+    </div>
+  }
+</nav>

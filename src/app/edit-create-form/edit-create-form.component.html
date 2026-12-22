@@ -2,230 +2,72 @@
   <fieldset class="form__fieldset">
     <legend class="form__title">{{ formTitle() }}</legend>
 
-    <div class="form__field field">
-      <label class="field__label" for="nick">Username</label>
-      <input
-        class="field__input"
-        type="text"
-        id="nick"
-        formControlName="nick"
-        required
-        [ngClass]="{
-          'field__input--error':
-            userForm.controls['nick'].touched && userForm.controls['nick'].errors,
-          'field__input--blur': loading(),
-        }"
-      />
-      @if (userForm.controls['nick'].touched && userForm.controls['nick'].errors) {
-        <div class="field__error">
-          Error:
-          @if (userForm.get('nick')?.getError('required')) {
-            <span>required </span>
-          }
-          @if (userForm.get('nick')?.getError('pattern')) {
-            <span
-              >only
-              {{ userForm.get('nick')?.getError('pattern')?.['requiredPattern'].slice(3, -4) }}
-            </span>
-          }
-          @if (userForm.get('nick')?.getError('taken')) {
-            <span>this username is already taken </span>
-          }
-          @if (userForm.get('nick')?.getError('minlength')) {
-            <span
-              >minlength
-              {{ userForm.get('nick')?.getError('minlength')?.['requiredLength'] }}
-            </span>
-          }
-        </div>
-      }
-    </div>
-
-    <div class="form__field field">
-      <label class="field__label" for="firstName">First Name</label>
-      <input
-        class="field__input"
-        type="text"
-        id="firstName"
-        formControlName="firstName"
-        required
-        [ngClass]="{
-          'field__input--error':
-            userForm.controls['firstName'].touched && userForm.controls['firstName'].errors,
-          'field__input--blur': loading(),
-        }"
-      />
-      @if (userForm.controls['firstName'].touched && userForm.controls['firstName'].errors) {
-        <div class="field__error">
-          Error:
-          @if (userForm.get('firstName')?.getError('required')) {
-            <span>required </span>
-          }
-          @if (userForm.get('firstName')?.getError('pattern')) {
-            <span
-              >only
-              {{ userForm.get('firstName')?.getError('pattern')?.['requiredPattern'].slice(3, -4) }}
-            </span>
-          }
-        </div>
-      }
-    </div>
-
-    <div class="form__field field">
-      <label class="field__label" for="lastName">Last Name</label>
-      <input
-        class="field__input"
-        type="text"
-        id="lastName"
-        formControlName="lastName"
-        required
-        [ngClass]="{
-          'field__input--error':
-            userForm.controls['lastName'].touched && userForm.controls['lastName'].errors,
-          'field__input--blur': loading(),
-        }"
-      />
-      @if (userForm.controls['lastName'].touched && userForm.controls['lastName'].errors) {
-        <div class="field__error">
-          Error:
-          @if (userForm.get('lastName')?.getError('required')) {
-            <span>required </span>
-          }
-          @if (userForm.get('lastName')?.getError('pattern')) {
-            <span
-              >only
-              {{ userForm.get('lastName')?.getError('pattern')?.['requiredPattern'].slice(3, -4) }}
-            </span>
-          }
-        </div>
-      }
-    </div>
-
-    <div class="form__field field">
-      <label class="field__label" for="email">Email</label>
-      <input
-        class="field__input"
-        type="text"
-        id="email"
-        formControlName="email"
-        required
-        [ngClass]="{
-          'field__input--error':
-            userForm.controls['email'].touched && userForm.controls['email'].errors,
-          'field__input--blur': loading(),
-        }"
-      />
-      @if (userForm.controls['email'].touched && userForm.controls['email'].errors) {
-        <div class="field__error">
-          Error:
-          @if (userForm.get('email')?.getError('required')) {
-            <span>required </span>
-          }
-          @if (userForm.get('email')?.getError('email')) {
-            <span>isn't e-mail </span>
-          }
-        </div>
-      }
-    </div>
+    @for (field of textFields; track field.name) {
+      <div class="form__field field">
+        <label class="field__label" [for]="field.name">{{ field.label }}</label>
+        <input
+          class="field__input"
+          type="text"
+          autocomplete="off"
+          [id]="field.name"
+          [formControlName]="field.name"
+          required
+          [class.field__input--blur]="loading()"
+          [attr.aria-invalid]="!!fieldError(field.name)"
+          [attr.aria-describedby]="fieldError(field.name) ? field.name + '-error' : null"
+        />
+        <ng-container [ngTemplateOutlet]="error" [ngTemplateOutletContext]="{ name: field.name }" />
+      </div>
+    }
 
     <div class="form__field field">
       <label class="field__label" for="type">Type</label>
       <select
-        class="field__select"
+        class="field__input field__input--select"
         id="type"
         formControlName="type"
         required
-        [ngClass]="{
-          'field__select--error':
-            userForm.controls['type'].touched && userForm.controls['type'].errors,
-          'field__select--blur': loading(),
-        }"
+        [class.field__input--blur]="loading()"
+        [attr.aria-invalid]="!!fieldError('type')"
+        [attr.aria-describedby]="fieldError('type') ? 'type-error' : null"
       >
+        <option value="" disabled>Choose a type</option>
         @for (type of userTypes; track type) {
-          <option [value]="type" class="field__option">{{ type }}</option>
+          <option [value]="type">{{ type }}</option>
         }
       </select>
-      @if (userForm.controls['type'].touched && userForm.controls['type'].errors) {
-        <div class="field__error">
-          Error:
-          @if (userForm.get('type')?.getError('required')) {
-            <span>required </span>
-          }
-        </div>
-      }
+      <ng-container [ngTemplateOutlet]="error" [ngTemplateOutletContext]="{ name: 'type' }" />
     </div>
 
-    <div class="form__field field">
-      <div class="field__row">
-        <label class="field__label" for="password">Password</label>
-        <button
-          type="button"
-          class="field__toggle"
-          [attr.aria-pressed]="passwordVisible()"
-          (click)="passwordVisible.set(!passwordVisible())"
-        >
-          Show passwords
-        </button>
+    @for (field of passwordFields; track field.name) {
+      <div class="form__field field">
+        <div class="field__row">
+          <label class="field__label" [for]="field.name">{{ field.label }}</label>
+          @if ($first) {
+            <button
+              type="button"
+              class="field__toggle"
+              [attr.aria-pressed]="passwordVisible()"
+              (click)="passwordVisible.set(!passwordVisible())"
+            >
+              Show passwords
+            </button>
+          }
+        </div>
+        <input
+          class="field__input"
+          [type]="passwordVisible() ? 'text' : 'password'"
+          autocomplete="new-password"
+          [id]="field.name"
+          [formControlName]="field.name"
+          required
+          [class.field__input--blur]="loading()"
+          [attr.aria-invalid]="!!fieldError(field.name)"
+          [attr.aria-describedby]="fieldError(field.name) ? field.name + '-error' : null"
+        />
+        <ng-container [ngTemplateOutlet]="error" [ngTemplateOutletContext]="{ name: field.name }" />
       </div>
-      <input
-        class="field__input"
-        [type]="passwordVisible() ? 'text' : 'password'"
-        autocomplete="new-password"
-        id="password"
-        formControlName="password"
-        required
-        [ngClass]="{
-          'field__input--error':
-            userForm.controls['password'].touched && userForm.controls['password'].errors,
-          'field__input--blur': loading(),
-        }"
-      />
-      @if (userForm.controls['password'].touched && userForm.controls['password'].errors) {
-        <div class="field__error">
-          Error:
-          @if (userForm.get('password')?.getError('required')) {
-            <span>required </span>
-          }
-          @for (rule of missingPasswordRules(); track rule) {
-            <span>{{ rule }} </span>
-          }
-        </div>
-      }
-    </div>
-
-    <div class="form__field field">
-      <label class="field__label" for="repeatPassword">Repeat password</label>
-      <input
-        class="field__input"
-        [type]="passwordVisible() ? 'text' : 'password'"
-        autocomplete="new-password"
-        id="repeatPassword"
-        formControlName="repeatPassword"
-        required
-        [ngClass]="{
-          'field__input--error':
-            userForm.controls['repeatPassword'].touched &&
-            (userForm.controls['repeatPassword'].errors ||
-              userForm.controls['repeatPassword'].value !== userForm.controls['password'].value),
-          'field__input--blur': loading(),
-        }"
-      />
-      @if (
-        userForm.controls['repeatPassword'].touched &&
-        (userForm.controls['repeatPassword'].errors ||
-          userForm.controls['repeatPassword'].value !== userForm.controls['password'].value)
-      ) {
-        <div class="field__error">
-          Error:
-          @if (userForm.get('repeatPassword')?.getError('required')) {
-            <span>required </span>
-          }
-          @if (userForm.controls['repeatPassword'].value !== userForm.controls['password'].value) {
-            <span>the entered password doesn't match the original password </span>
-          }
-        </div>
-      }
-    </div>
+    }
 
     @if (formState() === FormState.create) {
       <button type="submit" class="form__submit btn" [disabled]="userForm.invalid || saving()">
@@ -273,3 +115,9 @@
     }
   </fieldset>
 </form>
+
+<ng-template #error let-name="name">
+  @if (fieldError(name); as text) {
+    <p class="field__error" [id]="name + '-error'">{{ text }}</p>
+  }
+</ng-template>

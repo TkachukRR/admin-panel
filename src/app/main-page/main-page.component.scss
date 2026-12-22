@@ -1,94 +1,120 @@
 .container {
   min-height: 100vh;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  padding: 140px 46px 20px;
+  padding: 40px 46px;
 }
 
 .wrapper {
-  position: relative;
-  width: 100%;
   display: grid;
-  grid-template-columns: 67.6fr 32.4fr;
-  grid-gap: 26px;
+  gap: 26px;
+  align-items: start;
+
+  &--form-open {
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
 }
 
-.users {
-  position: relative;
+.users__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.users__title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+}
+
+.users__count {
+  margin-top: 4px;
+  color: var(--txt-secondary);
+  font-size: var(--size-M);
 }
 
 .users__button {
-  position: absolute;
-  right: 0;
-  top: -16px;
-  transform: translateY(-100%);
+  flex-shrink: 0;
   background-color: var(--bg-btn-primary);
   box-shadow: var(--shadow-btn-primary);
 }
 
 .user-form {
-  height: 100%;
-  background-color: var(--bg-component);
-  border-radius: 6px;
-  position: relative;
+  position: sticky;
+  top: 24px;
   padding: 26px;
+  border-radius: var(--radius);
   outline: none;
+  background-color: var(--bg-component);
+  box-shadow: var(--shadow-component);
+  animation: slide-in 220ms ease-out;
 
   &__btn--close {
     position: absolute;
-    top: 26px;
-    right: 26px;
-    background: none;
+    top: 18px;
+    right: 18px;
+    padding: 8px;
     border: none;
+    border-radius: var(--radius);
+    background: none;
+    color: var(--txt-secondary);
+    line-height: 0;
     cursor: pointer;
+    transition: var(--all-default);
+
+    &:hover {
+      background-color: var(--bg-page);
+      color: var(--txt-primary);
+    }
   }
 }
 
 .message {
-  position: absolute;
-  top: -73px;
-  left: 0;
-  width: 100%;
-  transform: translateY(-100%);
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 3;
+  max-width: calc(100% - 48px);
+  pointer-events: none;
 
-  &--error,
-  &--success {
-    width: 281px;
-    padding: 22px 26px 21px;
-    border-radius: 6px;
+  &__text {
+    min-width: 240px;
+    padding: 16px 20px;
+    border-radius: var(--radius);
     color: var(--txt-accent);
-  }
-
-  &--error {
-    float: left;
-    background-color: var(--bg-msg-error);
-    box-shadow: var(--shadow-msg-error);
-  }
-  &--success {
-    float: right;
     background-color: var(--bg-msg-success);
     box-shadow: var(--shadow-msg-success);
+    overflow-wrap: anywhere;
+    animation: slide-up 220ms ease-out;
+
+    &--error {
+      background-color: var(--bg-msg-error);
+      box-shadow: var(--shadow-msg-error);
+    }
+  }
+}
+
+// Only movement, no fading: the text keeps its full contrast during the animation.
+@keyframes slide-in {
+  from {
+    transform: translateX(24px);
+  }
+}
+
+@keyframes slide-up {
+  from {
+    transform: translateY(24px);
   }
 }
 
 // Tablet: the table keeps the full width and the form is a drawer over it.
 @media (max-width: 1024px) {
   .container {
-    align-items: flex-start;
     padding: 24px;
   }
 
-  .wrapper {
-    display: block;
-  }
-
-  .users__button {
-    position: static;
-    display: block;
-    margin: 0 0 16px auto;
-    transform: none;
+  .wrapper--form-open {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .user-form {
@@ -101,45 +127,28 @@
     overflow-y: auto;
     overscroll-behavior: contain;
   }
-
-  .message {
-    position: fixed;
-    top: auto;
-    bottom: 16px;
-    left: 16px;
-    right: 16px;
-    z-index: 3;
-    width: auto;
-    transform: none;
-    pointer-events: none;
-
-    &--error,
-    &--success {
-      width: min(281px, 100%);
-      padding: 14px 18px;
-    }
-  }
 }
 
 // Phone: the form covers the whole screen, so the page behind it is hidden
 // from the keyboard and screen readers too.
 @media (max-width: 600px) {
   .container {
-    padding: 16px;
+    padding: 20px 16px;
   }
 
   .user-form {
     width: 100%;
     padding: 20px 16px;
-
-    &__btn--close {
-      top: 12px;
-      right: 8px;
-      padding: 10px;
-    }
   }
 
   .wrapper--form-open .users {
     visibility: hidden;
+  }
+
+  .message {
+    right: 16px;
+    bottom: 16px;
+    left: 16px;
+    max-width: none;
   }
 }

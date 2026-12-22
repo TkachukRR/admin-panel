@@ -31,7 +31,6 @@ export class UsersService {
     .subscribe(users => {
       this.allUsers.set(users);
       this.loaded.set(true);
-      this.notify(MessageType.success, 'All users loaded');
     });
 
   private _userSelectedSub = toObservable(this.selectedName)
@@ -99,7 +98,7 @@ export class UsersService {
   public updateUser(nick: string, user: User): Observable<User> {
     return this.save(this._store.updateUser(nick, this.convertToUserResponse(user)), updated => {
       this.allUsers.update(users => users.map(item => (item.nick === nick ? updated : item)));
-      this.notify(MessageType.success, 'User info updated');
+      this.notify(MessageType.success, `${updated.firstName} ${updated.lastName} updated`);
     });
   }
 
@@ -107,14 +106,14 @@ export class UsersService {
   public deleteUser(nick: string): Observable<User> {
     return this.save(this._store.deleteUser(nick), deleted => {
       this.allUsers.update(users => users.filter(user => user.nick !== deleted.nick));
-      this.notify(MessageType.success, 'User deleted');
+      this.notify(MessageType.success, `${deleted.firstName} ${deleted.lastName} deleted`);
     });
   }
 
   public createUser(user: User): Observable<User> {
     return this.save(this._store.createUser(this.convertToUserResponse(user)), created => {
       this.allUsers.update(users => [created, ...users]);
-      this.notify(MessageType.success, 'Created new user');
+      this.notify(MessageType.success, `${created.firstName} ${created.lastName} created`);
     });
   }
 

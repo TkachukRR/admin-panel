@@ -1,4 +1,4 @@
-import { NAME_PATTERN, PASSWORD_RULES } from './edit-create-form.component';
+import { NAME_PATTERN, passwordError } from './edit-create-form.component';
 
 describe('NAME_PATTERN', () => {
   it.each(['John', 'Іван', 'Їжак', 'Євген', 'Ґрета', 'Ольга', 'Фёдор'])('accepts %s', name => {
@@ -10,14 +10,11 @@ describe('NAME_PATTERN', () => {
   });
 });
 
-describe('PASSWORD_RULES', () => {
-  const missing = (password: string) =>
-    PASSWORD_RULES.filter(rule => !rule.test.test(password)).map(rule => rule.hint);
-
+describe('passwordError', () => {
   it('lists only the rules a password misses', () => {
-    expect(missing('Qwerty1!')).toEqual([]);
-    expect(missing('qwerty1!')).toEqual(['one uppercase letter']);
-    expect(missing('QWERTY')).toEqual(['one lower letter', 'one number', 'one symbol @#$!%*?&']);
-    expect(missing('Qwerty1! ')).toEqual(['only Latin letters, digits and @#$!%*?&']);
+    expect(passwordError('Qwerty1!')).toBe('');
+    expect(passwordError('qwerty1!')).toBe('Add an uppercase letter');
+    expect(passwordError('QWERTY')).toBe('Add a lowercase letter, a number, a symbol @#$!%*?&');
+    expect(passwordError('Qwerty1! ')).toBe('Use only Latin letters, numbers and @#$!%*?&');
   });
 });

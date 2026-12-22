@@ -1,3 +1,13 @@
 :root {
-  --all-default: all 250ms ease-in-out;
+  --all-default: all 200ms ease-in-out;
+  --radius: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

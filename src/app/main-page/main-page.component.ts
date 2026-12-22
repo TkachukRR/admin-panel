@@ -13,13 +13,13 @@ import {
 import { UsersService } from '../services/users.service';
 import { User } from '../interfaces/user';
 import { MessageType } from '../enums/message-type';
+import { UserType } from '../enums/user-type';
 import { UserListComponent } from '../user-list/user-list.component';
 import { EditCreateFormComponent } from '../edit-create-form/edit-create-form.component';
-import { NgClass } from '@angular/common';
 
 @Component({
   selector: 'app-main-page',
-  imports: [UserListComponent, EditCreateFormComponent, NgClass],
+  imports: [UserListComponent, EditCreateFormComponent],
   templateUrl: './main-page.component.html',
   styleUrls: ['./main-page.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -31,6 +31,13 @@ export class MainPageComponent {
   public message = this._userService.message;
 
   public saving = this._userService.saving;
+
+  public summary = computed(() => {
+    if (!this._userService.loaded()) return 'Loading…';
+    const users = this._userService.allUsers();
+    const admins = users.filter(user => user.type === UserType.Administrator).length;
+    return `${users.length} total: ${admins} administrators, ${users.length - admins} drivers`;
+  });
 
   public formVisible = signal(false);
   public formOpen = computed(() => this.formVisible() || !!this.selectedUserName());

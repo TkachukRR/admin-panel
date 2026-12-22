@@ -1,15 +1,21 @@
 <div class="container">
   <div class="wrapper" [class.wrapper--form-open]="formOpen()">
     <div class="users">
-      <button
-        #createButton
-        type="button"
-        class="users__button btn"
-        [disabled]="saving()"
-        (click)="onCreateUser()"
-      >
-        Create User
-      </button>
+      <header class="users__header">
+        <div>
+          <h1 class="users__title">Users</h1>
+          <p class="users__count">{{ summary() }}</p>
+        </div>
+        <button
+          #createButton
+          type="button"
+          class="users__button btn"
+          [disabled]="saving()"
+          (click)="onCreateUser()"
+        >
+          Create User
+        </button>
+      </header>
       <app-user-list></app-user-list>
     </div>
     @if (formOpen()) {
@@ -35,34 +41,25 @@
             height="24"
             viewBox="0 0 24 24"
           >
-            <defs>
-              <style>
-                .a {
-                  fill: #70707f;
-                }
-                .b {
-                  fill: none;
-                }
-              </style>
-            </defs>
             <path
-              class="a"
+              fill="currentColor"
               d="M19,6.41,17.59,5,12,10.59,6.41,5,5,6.41,10.59,12,5,17.59,6.41,19,12,13.41,17.59,19,19,17.59,13.41,12Z"
             />
-            <path class="b" d="M0,0H24V24H0Z" />
           </svg>
         </button>
         <app-edit-create-form (closed)="onClose()"></app-edit-create-form>
       </div>
     }
-    @if (message().info) {
-      <div class="message">
+    <!-- Always in the page, so screen readers announce every new message. -->
+    <div class="message" role="status">
+      @if (message().info) {
         <div
-          [ngClass]="message().type === MessageType.error ? 'message--error' : 'message--success'"
+          class="message__text"
+          [class.message__text--error]="message().type === MessageType.error"
         >
           {{ message().info }}
         </div>
-      </div>
-    }
+      }
+    </div>
   </div>
 </div>

@@ -2,7 +2,7 @@
 
 ![Admin panel preview](docs/preview.png)
 
-A small Angular 22 admin panel for managing users: a users table with skeleton loading, and a side form to create, edit and delete users. State is kept in Angular **signals** with zoneless change detection; the backend is mocked by an in-memory service with artificial network delays.
+A small Angular 22 admin panel for managing users: a users table with skeleton loading and role badges, and a side form to create, edit and delete users. State is kept in Angular **signals** with zoneless change detection; the backend is mocked by an in-memory service with artificial network delays.
 
 **Live demo:** https://tkachukrr.github.io/admin-panel/
 
@@ -17,10 +17,12 @@ A small Angular 22 admin panel for managing users: a users table with skeleton l
   - first and last name: required, Latin or Cyrillic letters only (including Ukrainian і, ї, є, ґ);
   - email: required, valid email;
   - user type: Administrator or Driver;
-  - password: required, at least one uppercase letter, one lowercase letter, one digit and one special character (`@#$!%*?&`), only Latin letters, digits and these characters; the form lists only the rules that are not met yet;
+  - password: required, at least one uppercase letter, one lowercase letter, one digit and one special character (`@#$!%*?&`), only Latin letters, digits and these characters; the hint names only the rules that are not met yet;
   - passwords are hidden by default, with a "Show passwords" toggle;
   - repeat password: required and must match the password (form-level `passwordsMatchValidator`; Save and Create stay disabled until it matches).
-- **Notifications.** Success / error messages that hide automatically after 3 s; a new message restarts the timer. Mock API errors are shown as error messages; a taken username is also marked on its field.
+- **Notifications.** Success messages hide after 3 s; error messages stay until the next message or until the form is closed. Both are announced to screen readers.
+- **Animations** are CSS only and turn off with `prefers-reduced-motion`.
+- **Errors.** Mock API errors are shown as error messages; a taken username is also marked on its field.
 - **Signals-based state** in `UsersService` (`signal`, `computed`, `toObservable` from `@angular/core/rxjs-interop`), with RxJS `switchMap` to load the selected user.
 - **Mock API** (`StorageService`): in-memory CRUD that returns RxJS observables with `delay()` to imitate HTTP latency.
 
@@ -41,6 +43,7 @@ The app was written in 2023 for Angular 16. In December 2026 it was updated to A
 | The form closed before the mock API answered. Renaming to a taken username lost the edit, and closing the form also cleared the error message. | `UsersService` returns the request as an observable; the form closes on success and keeps the data on an error. |
 | After the last user was deleted, the table showed loading skeletons forever: an empty list was treated as "still loading". | A separate `loaded` signal and an empty state. |
 | No layout for small screens: at 390 px the table was cut off and the form opened outside the screen, so a tap on a row seemed to do nothing. | Cards and a full-screen form on phones, a drawer on tablets. Focus moves into the form and back to the row; Escape closes it. |
+| All 12 demo users were "Matthew Perry", the page had no title, a third of the screen stayed empty, and errors read like `Error: only a-zA-Z0-9 minlength 8`. | Different fictional users, a title with totals, a full-width table, role badges, and one plain sentence per field error, linked to its field with `aria-describedby`. |
 | 10 tests, coverage only for the files the tests imported. | Vitest, 42 tests, coverage over every file in `src/app` (97% statements) with a 90% gate in CI. |
 
 ## Tech stack
@@ -89,7 +92,8 @@ src/app/
 ├── app.routes.ts         # /users (lazy), '' redirects to /users
 ├── services/
 │   ├── users.service.ts    # signals-based state and CRUD actions
-│   └── storage.service.ts  # in-memory mock API with delays
+│   ├── storage.service.ts  # in-memory mock API with delays
+│   └── demo-users.ts       # fictional demo users
 ├── interfaces/           # User, UserResponse, Message
 └── enums/                # FormState, MessageType, UserType
 ```

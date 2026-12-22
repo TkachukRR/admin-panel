@@ -7,7 +7,10 @@
   }
 
   &__title {
-    font-size: var(--size-L);
+    padding-right: 32px;
+    overflow-wrap: anywhere;
+    font-size: 18px;
+    line-height: 22px;
     font-weight: var(--weight-L);
     margin-bottom: 26px;
   }
@@ -48,7 +51,7 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 6px;
 
   &__row {
     display: flex;
@@ -66,42 +69,46 @@
     }
   }
 
-  &__input,
-  &__select {
-    padding: 15px 16px;
-    border-radius: 6px;
-    border: none;
-    background-color: var(--bg-form-input);
+  &__input {
+    padding: 12px 14px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius);
+    background-color: var(--bg-component);
+    color: var(--txt-primary);
+    transition: var(--all-default);
+
+    // appearance: none, so that Safari and Chrome draw the same field.
+    &--select {
+      appearance: none;
+      padding-right: 36px;
+      background: var(--bg-component)
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%233f4254' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")
+        no-repeat right 14px center;
+    }
 
     &--blur {
       filter: blur(2px);
     }
 
-    &--error {
-      outline: 1px solid var(--bg-msg-error);
-      line-height: var(--height-S);
+    &[aria-invalid='true'] {
+      border-color: var(--bg-msg-error);
     }
 
     &:focus {
-      outline: 1px solid var(--txt-primary);
+      border-color: var(--bg-btn-primary);
+      outline: 2px solid var(--bg-btn-primary);
+      outline-offset: -1px;
     }
   }
 
-  &__option {
-    display: block;
-    height: 30px;
-  }
-
   &__error {
-    margin-top: 1px;
     color: var(--bg-msg-error);
   }
 }
 
 // iOS zooms the page into fields with a font smaller than 16px.
 @media (max-width: 1024px) {
-  .field__input,
-  .field__select {
+  .field__input {
     font-size: 16px;
   }
 }

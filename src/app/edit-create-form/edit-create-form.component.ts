@@ -18,25 +18,43 @@ import { UsersService } from '../services/users.service';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { User } from '../interfaces/user';
 import { passwordsMatchValidator } from '../validators/passwords-match.validator';
-import { NgClass } from '@angular/common';
+import { NgTemplateOutlet } from '@angular/common';
 import { Observable } from 'rxjs';
 import { UsernameTakenError } from '../services/username-taken.error';
 
 /** Password rules with the hint shown when a rule is not met. */
 export const PASSWORD_RULES: { test: RegExp; hint: string }[] = [
-  { test: /[A-Z]/, hint: 'one uppercase letter' },
-  { test: /[a-z]/, hint: 'one lower letter' },
-  { test: /\d/, hint: 'one number' },
-  { test: /[@#$!%*?&]/, hint: 'one symbol @#$!%*?&' },
-  { test: /^[A-Za-z\d@#$!%*?&]*$/, hint: 'only Latin letters, digits and @#$!%*?&' },
+  { test: /[A-Z]/, hint: 'an uppercase letter' },
+  { test: /[a-z]/, hint: 'a lowercase letter' },
+  { test: /\d/, hint: 'a number' },
+  { test: /[@#$!%*?&]/, hint: 'a symbol @#$!%*?&' },
 ];
+const PASSWORD_CHARACTERS = /^[A-Za-z\d@#$!%*?&]*$/;
+
+export function passwordError(password: string): string {
+  if (!PASSWORD_CHARACTERS.test(password)) {
+    return 'Use only Latin letters, numbers and @#$!%*?&';
+  }
+  const missing = PASSWORD_RULES.filter(rule => !rule.test.test(password)).map(rule => rule.hint);
+  return missing.length ? `Add ${missing.join(', ')}` : '';
+}
+
+const REQUIRED: Record<string, string> = {
+  nick: 'Enter a username',
+  firstName: 'Enter a first name',
+  lastName: 'Enter a last name',
+  email: 'Enter an email',
+  type: 'Choose a type',
+  password: 'Enter a password',
+  repeatPassword: 'Repeat the password',
+};
 
 /** Latin and Cyrillic letters, including Ukrainian і, ї, є, ґ and Russian ё. */
 export const NAME_PATTERN = /^[a-zA-Zа-яА-ЯіїєґІЇЄҐёЁ]+$/;
 
 @Component({
   selector: 'app-edit-create-form',
-  imports: [ReactiveFormsModule, NgClass],
+  imports: [ReactiveFormsModule, NgTemplateOutlet],
   templateUrl: './edit-create-form.component.html',
   styleUrls: ['./edit-create-form.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -78,6 +96,16 @@ export class EditCreateFormComponent {
     }
   });
 
+  public textFields = [
+    { name: 'nick', label: 'Username' },
+    { name: 'firstName', label: 'First name' },
+    { name: 'lastName', label: 'Last name' },
+    { name: 'email', label: 'Email' },
+  ];
+  public passwordFields = [
+    { name: 'password', label: 'Password' },
+    { name: 'repeatPassword', label: 'Repeat password' },
+  ];
   public userTypes: UserType[] = [UserType.Administrator, UserType.Driver];
   public userForm: FormGroup = this._fb.group(
     {
@@ -103,7 +131,7 @@ export class EditCreateFormComponent {
 
   selectedUser$ = toObservable(this.userSelected).subscribe((user: User) => {
     // reset() also clears the errors left from the previous user.
-    this.userForm.reset({ ...user, repeatPassword: user.password });
+    this.userForm.reset({ ...user, type: user.type ?? '', repeatPassword: user.password });
     this.passwordVisible.set(false);
   });
 
@@ -113,12 +141,31 @@ export class EditCreateFormComponent {
     else this.formState.set(FormState.edit);
   });
 
-  /** Hints for the password rules that the current value does not meet. */
-  public missingPasswordRules(): string[] {
-    const password: string = this.userForm.get('password')?.value ?? '';
-    if (!password) return [];
+  /** The text under a field, or '' while the field is valid or not visited yet. */
+  public fieldError(name: string): string {
+    const control = this.userForm.get(name);
+    if (!control?.touched) return '';
+    if (control.hasError('required')) return REQUIRED[name];
 
-    return PASSWORD_RULES.filter(rule => !rule.test.test(password)).map(rule => rule.hint);
+    switch (name) {
+      case 'nick':
+        if (control.hasError('taken')) return 'This username is already taken';
+        if (control.hasError('pattern')) return 'Use only Latin letters and numbers';
+        return control.hasError('minlength') ? 'Use at least 8 characters' : '';
+      case 'firstName':
+      case 'lastName':
+        return control.hasError('pattern') ? 'Use only Latin or Cyrillic letters' : '';
+      case 'email':
+        return control.hasError('email') ? 'Enter an email like name@example.com' : '';
+      case 'password':
+        return passwordError(control.value);
+      case 'repeatPassword':
+        return control.value !== this.userForm.get('password')?.value
+          ? 'The passwords do not match'
+          : '';
+      default:
+        return '';
+    }
   }
 
   public onSubmit() {

@@ -98,7 +98,7 @@ src/app/
 │   ├── storage.service.ts  # in-memory mock API with delays
 │   └── demo-users.ts       # fictional demo users
 ├── interfaces/           # User, UserResponse, Message
-└── enums/                # FormState, MessageType, UserType
+└── enums/                # MessageType, UserType
 ```
 
 ## Architecture decisions

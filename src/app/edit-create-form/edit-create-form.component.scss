@@ -97,3 +97,11 @@
     color: var(--bg-msg-error);
   }
 }
+
+// iOS zooms the page into fields with a font smaller than 16px.
+@media (max-width: 1024px) {
+  .field__input,
+  .field__select {
+    font-size: 16px;
+  }
+}

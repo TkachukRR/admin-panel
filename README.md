@@ -8,6 +8,7 @@ A small Angular 22 admin panel for managing users: a users table with skeleton l
 
 ## Features
 
+- **Responsive.** On a phone the table turns into cards and the form covers the screen; on a tablet the form is a drawer over the table.
 - **Users table** with Username, First name, Last name, Email and Type columns. Click a row, or focus it with Tab and press Enter or Space, to open the user in the edit form.
 - **Skeleton loading.** 10 placeholder rows are shown until the list arrives (the mock API answers after 2 s). If there are no users, the table says so.
 - **Create / edit / delete** in one reactive form (`FormBuilder`), with the title switching between "Create new user" and the selected user's name. The form closes only after the mock API confirms the change; on an error it stays open with everything that was typed. Delete asks for confirmation.
@@ -39,7 +40,8 @@ The app was written in 2023 for Angular 16. In December 2026 it was updated to A
 | Lighthouse accessibility 0.87: white on the blue button 3.33:1, grey table headers 2.45:1, white on the success message 2.36:1 and on the Delete button 3.47:1; no `main` landmark, an unnamed close button; the users table worked only with a mouse. | Darker colors that reach 4.5:1, a `main` landmark, a named close button, rows that take focus and open with Enter or Space. Accessibility 1.00, SEO 0.90 → 1.00, pa11y WCAG 2.2 AA passes ([ADR 0003](docs/adr/0003-wcag-aa-contrast.md)). |
 | The form closed before the mock API answered. Renaming to a taken username lost the edit, and closing the form also cleared the error message. | `UsersService` returns the request as an observable; the form closes on success and keeps the data on an error. |
 | After the last user was deleted, the table showed loading skeletons forever: an empty list was treated as "still loading". | A separate `loaded` signal and an empty state. |
-| 10 tests, coverage only for the files the tests imported. | Vitest, 41 tests, coverage over every file in `src/app` (97% statements) with a 90% gate in CI. |
+| No layout for small screens: at 390 px the table was cut off and the form opened outside the screen, so a tap on a row seemed to do nothing. | Cards and a full-screen form on phones, a drawer on tablets. Focus moves into the form and back to the row; Escape closes it. |
+| 10 tests, coverage only for the files the tests imported. | Vitest, 42 tests, coverage over every file in `src/app` (97% statements) with a 90% gate in CI. |
 
 ## Tech stack
 

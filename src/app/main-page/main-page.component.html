@@ -1,7 +1,8 @@
 <div class="container">
-  <div class="wrapper">
+  <div class="wrapper" [class.wrapper--form-open]="formOpen()">
     <div class="users">
       <button
+        #createButton
         type="button"
         class="users__button btn"
         [disabled]="saving()"
@@ -11,8 +12,15 @@
       </button>
       <app-user-list></app-user-list>
     </div>
-    @if (formVisible() || selectedUserName()) {
-      <div class="user-form">
+    @if (formOpen()) {
+      <div
+        #panel
+        class="user-form"
+        role="region"
+        aria-label="User form"
+        tabindex="-1"
+        (keydown.escape)="onEscape()"
+      >
         <button
           type="button"
           class="user-form__btn--close"

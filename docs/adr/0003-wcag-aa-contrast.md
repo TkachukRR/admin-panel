@@ -31,6 +31,8 @@ The owner chose to darken the colors as little as possible, keeping their hue:
 
 The router outlet is wrapped in `<main>`; table rows get `tabindex="0"` once the users are loaded, open with Enter or Space and show a focus outline. The close button gets `aria-label="Close the form"`.
 
+Update 2026-12-22: the redesign puts secondary text on the page background (`#eef0f8`), where `#70707f` had too little contrast; it is now `#676776`.
+
 ## Consequences
 
 - Lighthouse accessibility 0.87 → 1.00, SEO 0.90 → 1.00 (meta description), performance unchanged (0.94–0.96).

@@ -15,6 +15,7 @@ Both bugs were reproduced with a Playwright smoke test on the Angular 22 build b
 
 - The mock API returns `throwError(() => new Error(...))` for a missing user and for a taken username, on create and on rename, like a real HTTP client would.
 - `UsersService` catches these errors and shows them as error messages that stay until the next message.
+- Update 2026-12-22: `createUser`, `updateUser` and `deleteUser` return the request, so the form closes only on success. A taken username is a `UsernameTakenError`, which the form also marks on the username field. Closing the form hides its error message.
 - `UsersService.notify()` keeps one timer; every new message cancels it and starts a new one.
 
 ## Consequences

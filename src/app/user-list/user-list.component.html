@@ -10,40 +10,44 @@
     </tr>
   </thead>
   <tbody class="table__body scrollbar">
-    @for (user of users().length ? users() : skeletonElements; track user) {
+    @for (user of loaded() ? users() : skeletonElements; track user) {
       <tr
         class="table__row table__row--body"
         [ngClass]="{ 'table__row--selected': selectedUser() === user.nick }"
-        [attr.tabindex]="users().length ? 0 : null"
+        [attr.tabindex]="loaded() ? 0 : null"
         (click)="onSelected(user.nick)"
         (keydown.enter)="onSelected(user.nick)"
         (keydown.space)="$event.preventDefault(); onSelected(user.nick)"
       >
         <td class="table__item--body">
-          <div class="table__item--text" [ngClass]="{ skeleton: !users().length }">
+          <div class="table__item--text" [ngClass]="{ skeleton: !loaded() }">
             {{ user.nick }}
           </div>
         </td>
         <td class="table__item--body">
-          <div class="table__item--text" [ngClass]="{ skeleton: !users().length }">
+          <div class="table__item--text" [ngClass]="{ skeleton: !loaded() }">
             {{ user.firstName | titlecase }}
           </div>
         </td>
         <td class="table__item--body">
-          <div class="table__item--text" [ngClass]="{ skeleton: !users().length }">
+          <div class="table__item--text" [ngClass]="{ skeleton: !loaded() }">
             {{ user.lastName | titlecase }}
           </div>
         </td>
         <td class="table__item--body">
-          <div class="table__item--text" [ngClass]="{ skeleton: !users().length }">
+          <div class="table__item--text" [ngClass]="{ skeleton: !loaded() }">
             {{ user.email }}
           </div>
         </td>
         <td class="table__item--body">
-          <div class="table__item--text" [ngClass]="{ skeleton: !users().length }">
+          <div class="table__item--text" [ngClass]="{ skeleton: !loaded() }">
             {{ user.type | titlecase }}
           </div>
         </td>
+      </tr>
+    } @empty {
+      <tr class="table__row--empty">
+        <td class="table__empty">No users yet. Use "Create User" to add the first one.</td>
       </tr>
     }
   </tbody>

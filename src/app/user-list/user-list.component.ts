@@ -17,10 +17,13 @@ export class UserListComponent {
   public skeletonElements = new Array<User>(this.quantitySkeletonElements).fill({} as User);
   public tableHeaders: string[] = ['Username', 'First name', 'Last name', 'Email', 'Type'];
   public users: Signal<User[]> = this._userService.allUsers;
+  public loaded = this._userService.loaded;
 
   public selectedUser = this._userService.selectedName;
 
   onSelected(userName: string): void {
+    // Until the list arrives the rows are skeletons; while saving, the form still needs its user.
+    if (!this.loaded() || this._userService.saving()) return;
     this._userService.selectedName.set(userName);
   }
 }

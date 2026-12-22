@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { delay, Observable, of, throwError } from 'rxjs';
 import { UserResponse } from '../interfaces/user-response';
 import { UserType } from '../enums/user-type';
+import { UsernameTakenError } from './username-taken.error';
 
 @Injectable({
   providedIn: 'root',
@@ -122,7 +123,7 @@ export class StorageService {
     if (userIndex === -1) return throwError(() => new Error(`User ${userName} not found`));
     const renamedTo = updatingUser.username;
     if (renamedTo !== userName && this._users.some(user => user.username === renamedTo)) {
-      return throwError(() => new Error(`User name ${renamedTo} exist`));
+      return throwError(() => new UsernameTakenError(renamedTo));
     }
     this._users[userIndex] = updatingUser;
 
@@ -141,7 +142,7 @@ export class StorageService {
 
   public createUser(newUser: UserResponse): Observable<UserResponse> {
     const userIndex: number = this._users.findIndex(user => user.username === newUser.username);
-    if (userIndex !== -1) return throwError(() => new Error(`User name ${newUser.username} exist`));
+    if (userIndex !== -1) return throwError(() => new UsernameTakenError(newUser.username));
 
     this._users = [newUser, ...this._users];
     return of(newUser).pipe(delay(1000));

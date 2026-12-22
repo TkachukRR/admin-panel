@@ -127,21 +127,105 @@ describe('MainPageComponent (users table + form)', () => {
     await type('nick', 'renamed12345');
 
     button('Delete').click();
+    await step(0);
+    button('Yes, delete').click();
     await step(1000);
     expect(rows().length).toBe(11);
     expect(el().textContent).not.toContain('mperry1992 ');
     expect(el().querySelector('.message')?.textContent?.trim()).toBe('User deleted');
   });
 
-  it('shows the error from the mock API for a duplicate username', async () => {
+  it('keeps the form open with the typed data when the username is taken', async () => {
     await step(2000);
-    const users = TestBed.inject(UsersService);
-    users.createUser({ ...users.allUsers()[0] });
-    fixture.detectChanges();
+    (rows()[2] as HTMLElement).click();
+    await step(1000);
+    await type('lastName', 'Changed');
+    await type('nick', 'mperry1992');
+    button('Save').click();
+    await step(0);
 
     const message = el().querySelector('.message div');
     expect(message?.classList).toContain('message--error');
-    expect(message?.textContent?.trim()).toBe('User name mperry1992 exist');
+    expect(message?.textContent?.trim()).toBe('Username mperry1992 is already taken');
+    expect(el().querySelector('.field__error')?.textContent).toContain('already taken');
+    expect(input('lastName').value).toBe('Changed');
+    expect(button('Save').disabled).toBe(true);
+
+    await type('nick', 'mperry1777');
+    button('Save').click();
+    await step(0);
+    expect(button('Saving…').disabled).toBe(true);
+    // Another row cannot be opened while the request is running.
+    (rows()[5] as HTMLElement).click();
+    await step(1000);
+    expect(el().querySelector('app-edit-create-form')).toBeNull();
+    expect(rows()[2].textContent).toContain('mperry1777');
+    expect(el().querySelector('.message')?.textContent?.trim()).toBe('User info updated');
+  });
+
+  it('closing the form hides its error message', async () => {
+    await step(2000);
+    (rows()[2] as HTMLElement).click();
+    await step(1000);
+    await type('nick', 'mperry1992');
+    button('Save').click();
+    await step(0);
+    el().querySelector<HTMLButtonElement>('.user-form__btn--close')!.click();
+    await step(0);
+    expect(el().querySelector('.message')).toBeNull();
+  });
+
+  it('asks before deleting and lets the user cancel', async () => {
+    document.body.append(el());
+    await step(2000);
+    (rows()[0] as HTMLElement).click();
+    await step(1000);
+    button('Delete').click();
+    await step(0);
+    expect(el().querySelector('.form__confirm')?.textContent).toContain('Delete mperry1992?');
+    expect(document.activeElement).toBe(button('Cancel'));
+
+    button('Cancel').click();
+    await step(0);
+    expect(el().querySelector('.form__confirm')).toBeNull();
+    expect(document.activeElement).toBe(button('Delete'));
+    expect(rows().length).toBe(12);
+  });
+
+  it('shows an empty state, not skeletons, when there are no users', async () => {
+    await step(2000);
+    TestBed.inject(UsersService).allUsers.set([]);
+    fixture.detectChanges();
+    expect(el().querySelector('.skeleton')).toBeNull();
+    expect(el().querySelector('.table__empty')?.textContent).toContain('No users yet');
+  });
+
+  it('hides passwords until the user asks to show them', async () => {
+    await step(2000);
+    button('Create User').click();
+    await step(0);
+    expect(input('password').type).toBe('password');
+    button('Show passwords').click();
+    await step(0);
+    expect(input('password').type).toBe('text');
+    expect(input('repeatPassword').type).toBe('text');
+  });
+
+  it('clears the errors of the previous user when another form is opened', async () => {
+    await step(2000);
+    (rows()[0] as HTMLElement).click();
+    await step(1000);
+    await type('nick', '');
+    expect(el().querySelector('.field__error')).not.toBeNull();
+    button('Create User').click();
+    await step(0);
+    expect(el().querySelector('.field__error')).toBeNull();
+    expect(input('firstName').value).toBe('');
+
+    await type('firstName', 'Anna');
+    button('Create User').click();
+    await step(0);
+    expect(input('firstName').value).toBe('Anna');
   });
 
   it('the close button hides the form and clears the selection', async () => {

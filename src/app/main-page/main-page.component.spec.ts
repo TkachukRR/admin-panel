@@ -32,18 +32,18 @@ describe('MainPageComponent (users table + form)', () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it('shows 10 skeleton rows, then 12 users with a summary', async () => {
+  it('shows 10 skeleton rows, then the first page of users with a summary', async () => {
     expect(rows().length).toBe(10);
     expect(el().querySelectorAll('.skeleton').length).toBe(50);
     expect(el().querySelector('.users__count')?.textContent).toBe('Loading…');
 
     await step(2000);
-    expect(rows().length).toBe(12);
+    expect(rows().length).toBe(10);
     expect(rows()[0].textContent?.replace(/\s+/g, ' ').trim()).toBe(
       'MPmperry1992 Matthew Perry matthew.perry@example.com Administrator'
     );
     expect(el().querySelector('.users__count')?.textContent).toBe(
-      '12 total: 5 administrators, 7 drivers'
+      '48 total: 13 administrators, 35 drivers'
     );
     expect(message()).toBe('');
   });
@@ -124,7 +124,7 @@ describe('MainPageComponent (users table + form)', () => {
 
     button('Create').click();
     await step(1000);
-    expect(rows().length).toBe(13);
+    expect(TestBed.inject(UsersService).allUsers().length).toBe(49);
     expect(rows()[0].textContent).toContain('jdoe12345');
     expect(message()).toBe('Їжак Doe created');
   });
@@ -139,7 +139,7 @@ describe('MainPageComponent (users table + form)', () => {
     await step(0);
     button('Yes, delete').click();
     await step(1000);
-    expect(rows().length).toBe(11);
+    expect(TestBed.inject(UsersService).allUsers().length).toBe(47);
     expect(el().textContent).not.toContain('mperry1992 ');
     expect(message()).toBe('Matthew Perry deleted');
   });
@@ -222,7 +222,7 @@ describe('MainPageComponent (users table + form)', () => {
     await step(0);
     expect(el().querySelector('.form__confirm')).toBeNull();
     expect(document.activeElement).toBe(button('Delete'));
-    expect(rows().length).toBe(12);
+    expect(rows().length).toBe(10);
   });
 
   it('shows an empty state, not skeletons, when there are no users', async () => {

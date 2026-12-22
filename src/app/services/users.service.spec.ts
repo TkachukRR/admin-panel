@@ -36,7 +36,7 @@ describe('UsersService', () => {
 
     vi.advanceTimersByTime(2000);
 
-    expect(service.allUsers().length).toBe(12);
+    expect(service.allUsers().length).toBe(48);
     expect(service.allUsers()[0]).toEqual({
       nick: 'mperry1992',
       firstName: 'Matthew',
@@ -95,7 +95,7 @@ describe('UsersService', () => {
     vi.advanceTimersByTime(1000);
     expect(service.saving()).toBe(false);
     expect(service.allUsers()[0]).toEqual(user);
-    expect(service.allUsers().length).toBe(13);
+    expect(service.allUsers().length).toBe(49);
 
     service.deleteUser(user.nick).subscribe();
     vi.advanceTimersByTime(1000);
@@ -118,7 +118,7 @@ describe('UsersService', () => {
       type: MessageType.error,
       info: `Username ${existing.nick} is already taken`,
     });
-    expect(service.allUsers().length).toBe(12);
+    expect(service.allUsers().length).toBe(48);
 
     service.deleteUser('nobody').subscribe(observer);
     expect(service.message()).toEqual({ type: MessageType.error, info: 'User nobody not found' });

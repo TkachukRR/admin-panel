@@ -35,7 +35,7 @@ describe('StorageService', () => {
     vi.advanceTimersByTime(1999);
     expect(users).toBeUndefined();
     vi.advanceTimersByTime(1);
-    expect(users!.length).toBe(12);
+    expect(users!.length).toBe(48);
   });
 
   it('getUser returns the user by username and errors for an unknown one', () => {
@@ -54,7 +54,7 @@ describe('StorageService', () => {
     vi.advanceTimersByTime(1000);
 
     const users = getAll();
-    expect(users.length).toBe(13);
+    expect(users.length).toBe(49);
     expect(users[0]).toEqual(newUser);
     let error: Error | undefined;
     storage.createUser(newUser).subscribe({ error: (e: Error) => (error = e) });
@@ -74,5 +74,12 @@ describe('StorageService', () => {
     vi.advanceTimersByTime(1000);
     expect(deleted!.first_name).toBe('John');
     expect(getAll().some(user => user.username === 'mperry1992')).toBe(false);
+  });
+
+  it('seeds different users that pass the form validation', () => {
+    const users = getAll();
+    expect(new Set(users.map(user => user.username)).size).toBe(48);
+    expect(new Set(users.map(user => user.last_name)).size).toBe(48);
+    expect(users.every(user => /^[a-zA-Z0-9]{8,}$/.test(user.username))).toBe(true);
   });
 });

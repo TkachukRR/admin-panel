@@ -40,7 +40,7 @@ describe('StorageService', () => {
 
   it('getUser returns the user by username and errors for an unknown one', () => {
     let user: UserResponse | undefined;
-    storage.getUser('mperry1994').subscribe(result => (user = result));
+    storage.getUser('tnowak1988').subscribe(result => (user = result));
     vi.advanceTimersByTime(1000);
 
     expect(user!.user_type).toBe(UserType.Driver);

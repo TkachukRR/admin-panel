@@ -1,111 +1,14 @@
 import { Injectable } from '@angular/core';
 import { delay, Observable, of, throwError } from 'rxjs';
 import { UserResponse } from '../interfaces/user-response';
-import { UserType } from '../enums/user-type';
+import { createDemoUsers } from './demo-users';
 import { UsernameTakenError } from './username-taken.error';
 
 @Injectable({
   providedIn: 'root',
 })
 export class StorageService {
-  private _users: UserResponse[] = [
-    {
-      username: 'mperry1992',
-      first_name: 'Matthew',
-      last_name: 'Perry',
-      email: 'matthew@mail.com',
-      user_type: UserType.Administrator,
-      password: 'asd%F1gf',
-    },
-    {
-      username: 'mperry1993',
-      first_name: 'Matthew',
-      last_name: 'Perry',
-      email: 'matthew@mail.com',
-      user_type: UserType.Administrator,
-      password: 'asd%F1gf',
-    },
-    {
-      username: 'mperry1994',
-      first_name: 'Matthew',
-      last_name: 'Perry',
-      email: 'matthew@mail.com',
-      user_type: UserType.Driver,
-      password: 'asd%F1gf',
-    },
-    {
-      username: 'mperry1995',
-      first_name: 'Matthew',
-      last_name: 'Perry',
-      email: 'matthew@mail.com',
-      user_type: UserType.Administrator,
-      password: 'asd%F1gf',
-    },
-    {
-      username: 'mperry1996',
-      first_name: 'Matthew',
-      last_name: 'Perry',
-      email: 'matthew@mail.com',
-      user_type: UserType.Driver,
-      password: 'asd%F1gf',
-    },
-    {
-      username: 'mperry1997',
-      first_name: 'Matthew',
-      last_name: 'Perry',
-      email: 'matthew@mail.com',
-      user_type: UserType.Administrator,
-      password: 'asd%F1gf',
-    },
-    {
-      username: 'mperry1998',
-      first_name: 'Matthew',
-      last_name: 'Perry',
-      email: 'matthew@mail.com',
-      user_type: UserType.Administrator,
-      password: 'asd%F1gf',
-    },
-    {
-      username: 'mperry1999',
-      first_name: 'Matthew',
-      last_name: 'Perry',
-      email: 'matthew@mail.com',
-      user_type: UserType.Administrator,
-      password: 'asd%F1gf',
-    },
-    {
-      username: 'mperry2000',
-      first_name: 'Matthew',
-      last_name: 'Perry',
-      email: 'matthew@mail.com',
-      user_type: UserType.Administrator,
-      password: 'asd%F1gf',
-    },
-    {
-      username: 'mperry2001',
-      first_name: 'Matthew',
-      last_name: 'Perry',
-      email: 'matthew@mail.com',
-      user_type: UserType.Administrator,
-      password: 'asd%F1gf',
-    },
-    {
-      username: 'mperry2002',
-      first_name: 'Matthew',
-      last_name: 'Perry',
-      email: 'matthew@mail.com',
-      user_type: UserType.Administrator,
-      password: 'asd%F1gf',
-    },
-    {
-      username: 'mperry2003',
-      first_name: 'Matthew',
-      last_name: 'Perry',
-      email: 'matthew@mail.com',
-      user_type: UserType.Administrator,
-      password: 'asd%F1gf',
-    },
-  ];
+  private _users: UserResponse[] = createDemoUsers();
 
   public getAll(): Observable<UserResponse[]> {
     return of(this._users).pipe(delay(2000));

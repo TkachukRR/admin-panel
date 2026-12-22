@@ -1,6 +1,7 @@
 import { Component, inject, Signal, ChangeDetectionStrategy } from '@angular/core';
 import { UsersService } from '../services/users.service';
 import { User } from '../interfaces/user';
+import { UserType } from '../enums/user-type';
 import { NgClass, UpperCasePipe, TitleCasePipe } from '@angular/common';
 
 @Component({
@@ -20,6 +21,8 @@ export class UserListComponent {
   public loaded = this._userService.loaded;
 
   public selectedUser = this._userService.selectedName;
+
+  protected readonly UserType = UserType;
 
   onSelected(userName: string): void {
     // Until the list arrives the rows are skeletons; while saving, the form still needs its user.

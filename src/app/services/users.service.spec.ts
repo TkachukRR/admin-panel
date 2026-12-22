@@ -41,30 +41,24 @@ describe('UsersService', () => {
       nick: 'mperry1992',
       firstName: 'Matthew',
       lastName: 'Perry',
-      email: 'matthew@mail.com',
+      email: 'matthew.perry@example.com',
       password: 'asd%F1gf',
       type: UserType.Administrator,
     });
-    expect(service.message()).toEqual({
-      type: MessageType.success,
-      info: 'All users loaded',
-    });
-
-    vi.advanceTimersByTime(3000);
-    expect(service.message()).toEqual({} as never);
+    expect(service.loaded()).toBe(true);
   });
 
   it('loads the selected user when selectedName changes', () => {
     createService();
     vi.advanceTimersByTime(2000);
-    service.selectedName.set('mperry1994');
+    service.selectedName.set('tnowak1988');
     TestBed.createComponent(EffectFlushHostComponent).detectChanges();
 
     expect(service.loadingUserInfo()).toBe(true);
     vi.advanceTimersByTime(1000);
 
     expect(service.loadingUserInfo()).toBe(false);
-    expect(service.userSelected().nick).toBe('mperry1994');
+    expect(service.userSelected().nick).toBe('tnowak1988');
     expect(service.userSelected().type).toBe(UserType.Driver);
     vi.advanceTimersByTime(3000);
   });
@@ -78,10 +72,10 @@ describe('UsersService', () => {
     expect(service.message().info).toBe('User nobody not found');
     expect(service.loadingUserInfo()).toBe(false);
 
-    service.selectedName.set('mperry1994');
+    service.selectedName.set('tnowak1988');
     TestBed.tick();
     vi.advanceTimersByTime(1000);
-    expect(service.userSelected().nick).toBe('mperry1994');
+    expect(service.userSelected().nick).toBe('tnowak1988');
   });
 
   it('createUser and deleteUser update the allUsers signal', () => {
@@ -106,7 +100,7 @@ describe('UsersService', () => {
     service.deleteUser(user.nick).subscribe();
     vi.advanceTimersByTime(1000);
     expect(service.allUsers().some(u => u.nick === 'jdoe12345')).toBe(false);
-    expect(service.message().info).toBe('User deleted');
+    expect(service.message().info).toBe('John Doe deleted');
     vi.advanceTimersByTime(3000);
   });
 
@@ -144,14 +138,17 @@ describe('UsersService', () => {
 
   it("a new message restarts the timer, so the previous message's timer does not hide it", () => {
     createService();
-    vi.advanceTimersByTime(2000); // "All users loaded" at 2000, its timer fires at 5000
+    vi.advanceTimersByTime(2000);
+    const [first, second] = service.allUsers();
+    service.deleteUser(first.nick).subscribe();
+    vi.advanceTimersByTime(1000); // first message, its timer fires in 3000
     vi.advanceTimersByTime(1000);
-    service.deleteUser(service.allUsers()[0].nick).subscribe();
-    vi.advanceTimersByTime(1000); // "User deleted" at 4000
+    service.deleteUser(second.nick).subscribe();
+    vi.advanceTimersByTime(1000); // second message, 2000 after the first
 
-    vi.advanceTimersByTime(1100); // 5100: the first timer must not have hidden it
-    expect(service.message().info).toBe('User deleted');
-    vi.advanceTimersByTime(1900); // 7000: hidden 3 s after it appeared
+    vi.advanceTimersByTime(1100); // the first timer must not have hidden it
+    expect(service.message().info).toBe('Olena Kovalenko deleted');
+    vi.advanceTimersByTime(1900); // hidden 3 s after it appeared
     expect(service.message()).toEqual({});
   });
 });

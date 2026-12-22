@@ -1,36 +1,40 @@
 .table {
+  display: block;
+  border-radius: var(--radius);
   background-color: var(--bg-component);
-  border-spacing: 0;
-  width: 100%;
-  padding-bottom: 78px;
   box-shadow: var(--shadow-component);
-  border-radius: 6px;
 
   &__head {
-    color: var(--txt-secondary);
     position: sticky;
     top: 0;
+    z-index: 1;
+    display: block;
+    border-bottom: 1px solid var(--border);
+    border-radius: var(--radius) var(--radius) 0 0;
+    background-color: var(--bg-component);
+    color: var(--txt-secondary);
   }
 
   &__body {
     display: block;
-    overflow-y: auto;
-    max-height: 578px;
-    overflow-x: hidden;
+    padding-bottom: 8px;
   }
 
   &__row {
     display: grid;
-    grid-template-columns: 1fr 1fr 1fr 1fr 1fr;
-    justify-items: start;
+    grid-template-columns: 1.4fr 1fr 1fr 1.8fr 1.1fr;
+    align-items: center;
+    gap: 10px;
+    padding: 0 26px;
 
     &--body {
-      background-color: var(--bg-users-item);
+      min-height: 56px;
+      box-shadow: inset 0 0 0 0 var(--bg-btn-primary);
+      cursor: pointer;
+      transition: var(--all-default);
 
       &:hover {
-        cursor: pointer;
-        background-color: var(--bg-users-item-hover);
-        transition: var(--all-default);
+        background-color: var(--bg-users-item);
       }
 
       &:focus-visible {
@@ -39,17 +43,18 @@
       }
 
       &:not(:last-child) {
-        margin-bottom: 2px;
+        border-bottom: 1px solid var(--border);
       }
     }
 
     &--selected {
       background-color: var(--bg-users-item-hover);
+      box-shadow: inset 4px 0 0 0 var(--bg-btn-primary);
     }
-  }
 
-  &__row--empty {
-    display: block;
+    &--empty {
+      display: block;
+    }
   }
 
   &__empty {
@@ -57,55 +62,59 @@
     padding: 48px 26px;
     text-align: center;
     color: var(--txt-secondary);
-    background-color: var(--bg-component);
   }
 
-  &__item {
-    &--head {
-      padding: 24px 5px 15px;
-    }
+  &__item--head {
+    padding: 20px 0 14px;
+    text-align: left;
+  }
 
-    &--head:last-child {
-      padding-right: 26px;
-    }
+  &__item--body {
+    min-width: 0;
+  }
 
-    &--head:first-child {
-      padding-left: 26px;
-    }
+  &__item--text {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: var(--size-S);
+    overflow-wrap: anywhere;
+  }
 
-    &--body {
-      padding: 22px 5px 21px;
-      width: 100%;
-    }
+  &__avatar {
+    flex-shrink: 0;
+    width: 32px;
+    border-radius: 50%;
+    background-color: var(--bg-badge);
+    color: var(--txt-primary);
+    font-weight: var(--weight-L);
+    line-height: 32px;
+    text-align: center;
+    text-transform: uppercase;
+  }
+}
 
-    &--body:last-child {
-      padding-right: 26px;
-    }
+.badge {
+  padding: 5px 10px;
+  border-radius: 6px;
+  background-color: var(--bg-badge);
+  color: var(--txt-primary);
 
-    &--body:first-child {
-      padding-left: 26px;
-    }
-
-    &--text {
-      height: var(--size-S);
-    }
+  &--admin {
+    background-color: var(--bg-badge-admin);
+    color: var(--txt-badge-admin);
   }
 }
 
 .skeleton {
-  background: var(--txt-secondary);
-  border-radius: 2px;
-
-  &:after {
-    height: var(--size-S);
-  }
+  max-width: 120px;
+  border-radius: 4px;
+  background: var(--skeleton);
 }
 
 // Phone: every row becomes a card, "First Last [type]", username, email.
 @media (max-width: 600px) {
   .table {
-    display: block;
-    padding-bottom: 0;
     background: none;
     box-shadow: none;
 
@@ -117,29 +126,21 @@
       clip-path: inset(50%);
     }
 
-    &__body {
-      max-height: none;
-      overflow: visible;
-    }
-
     &__row--body {
       grid-template-columns: auto 1fr auto;
       gap: 6px;
       padding: 14px 16px;
-      border-radius: 6px;
+      border-radius: var(--radius);
       background-color: var(--bg-component);
-      box-shadow: var(--shadow-component);
 
       &:not(:last-child) {
         margin-bottom: 10px;
+        border-bottom: none;
       }
     }
 
-    &__item--body,
-    &__item--body:first-child,
-    &__item--body:last-child {
-      width: auto;
-      padding: 0;
+    &__avatar {
+      display: none;
     }
 
     &__item--body {
@@ -162,12 +163,6 @@
         font-size: var(--size-L);
         font-weight: var(--weight-L);
       }
-    }
-
-    &__item--text {
-      height: auto;
-      min-height: var(--size-S);
-      overflow-wrap: anywhere;
     }
   }
 

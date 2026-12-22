@@ -1,21 +1,28 @@
 .btn {
-  width: 120px;
-  padding: 16px;
-  border-radius: 6px;
+  min-width: 120px;
+  padding: 14px 18px;
+  border: none;
+  border-radius: var(--radius);
   color: var(--txt-accent);
   font-size: var(--size-M);
-  border: none;
-  outline: none;
   cursor: pointer;
+  transition: var(--all-default);
 
   &:disabled {
     opacity: 0.55;
     cursor: default;
   }
 
-  &:hover,
-  &:active,
-  &:focus {
-    outline: 4px solid var(--txt-accent);
+  &:hover:not(:disabled) {
+    filter: brightness(0.9);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--txt-primary);
+    outline-offset: 2px;
   }
 }

@@ -7,6 +7,8 @@ describe('MainPageComponent (users table + form)', () => {
   const el = () => fixture.nativeElement as HTMLElement;
   const rows = () => [...el().querySelectorAll('tbody tr')];
   const input = (id: string) => el().querySelector<HTMLInputElement>(`#${id}`)!;
+  const message = () => el().querySelector('.message')?.textContent?.trim();
+  const error = (name: string) => el().querySelector(`#${name}-error`)?.textContent;
   const button = (text: string) =>
     [...el().querySelectorAll<HTMLButtonElement>('button')].find(
       b => b.textContent?.trim() === text
@@ -30,19 +32,20 @@ describe('MainPageComponent (users table + form)', () => {
 
   afterEach(() => vi.useRealTimers());
 
-  it('shows 10 skeleton rows, then 12 users and a message that hides after 3 s', async () => {
+  it('shows 10 skeleton rows, then 12 users with a summary', async () => {
     expect(rows().length).toBe(10);
     expect(el().querySelectorAll('.skeleton').length).toBe(50);
+    expect(el().querySelector('.users__count')?.textContent).toBe('Loading…');
 
     await step(2000);
     expect(rows().length).toBe(12);
     expect(rows()[0].textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'mperry1992 Matthew Perry matthew@mail.com Administrator'
+      'MPmperry1992 Matthew Perry matthew.perry@example.com Administrator'
     );
-    expect(el().querySelector('.message')?.textContent?.trim()).toBe('All users loaded');
-
-    await step(3000);
-    expect(el().querySelector('.message')).toBeNull();
+    expect(el().querySelector('.users__count')?.textContent).toBe(
+      '12 total: 5 administrators, 7 drivers'
+    );
+    expect(message()).toBe('');
   });
 
   it('lets keyboard users focus a row and open it with Enter or Space', async () => {
@@ -70,16 +73,18 @@ describe('MainPageComponent (users table + form)', () => {
     expect(el().querySelector('legend')?.textContent?.trim()).toBe('Edit user');
 
     await step(1000);
-    expect(el().querySelector('legend')?.textContent?.trim()).toBe('Matthew Perry');
-    expect(input('nick').value).toBe('mperry1993');
+    expect(el().querySelector('legend')?.textContent?.trim()).toBe('Olena Kovalenko');
+    expect(input('nick').value).toBe('okovalenko');
 
     await type('lastName', 'Перрі');
     button('Save').click();
     await step(1000);
 
     expect(rows()[1].textContent).toContain('Перрі');
-    expect(el().querySelector('.message')?.textContent?.trim()).toBe('User info updated');
+    expect(message()).toBe('Olena Перрі updated');
     expect(el().querySelector('app-edit-create-form')).toBeNull();
+    await step(3000);
+    expect(message()).toBe('');
   });
 
   it('creates a user, shows field errors and keeps Create disabled until the form is valid', async () => {
@@ -90,15 +95,18 @@ describe('MainPageComponent (users table + form)', () => {
     expect(button('Create').disabled).toBe(true);
 
     await type('nick', 'short!');
-    expect(el().querySelector('.field__error')?.textContent?.replace(/\s+/g, ' ')).toContain(
-      'only a-zA-Z0-9 minlength 8'
-    );
+    expect(error('nick')).toBe('Use only Latin letters and numbers');
+    expect(input('nick').getAttribute('aria-describedby')).toBe('nick-error');
+    await type('nick', 'short');
+    expect(error('nick')).toBe('Use at least 8 characters');
+    await type('firstName', 'R2D2');
+    expect(error('firstName')).toBe('Use only Latin or Cyrillic letters');
+    await type('email', 'john');
+    expect(error('email')).toBe('Enter an email like name@example.com');
+    await type('lastName', '');
+    expect(error('lastName')).toBe('Enter a last name');
     await type('password', 'abc');
-    const errors = [...el().querySelectorAll('.field__error')].map(e =>
-      e.textContent?.replace(/\s+/g, ' ')
-    );
-    expect(errors.some(e => e?.includes('one uppercase letter one number one symbol'))).toBe(true);
-    expect(errors.some(e => e?.includes('one lower letter'))).toBe(false);
+    expect(error('password')).toBe('Add an uppercase letter, a number, a symbol @#$!%*?&');
 
     await type('nick', 'jdoe12345');
     await type('firstName', 'Їжак');
@@ -109,6 +117,7 @@ describe('MainPageComponent (users table + form)', () => {
     select.dispatchEvent(new Event('change'));
     await type('password', 'Qwerty1!');
     await type('repeatPassword', 'Qwerty1?');
+    expect(error('repeatPassword')).toBe('The passwords do not match');
     expect(button('Create').disabled).toBe(true);
     await type('repeatPassword', 'Qwerty1!');
     expect(button('Create').disabled).toBe(false);
@@ -117,7 +126,7 @@ describe('MainPageComponent (users table + form)', () => {
     await step(1000);
     expect(rows().length).toBe(13);
     expect(rows()[0].textContent).toContain('jdoe12345');
-    expect(el().querySelector('.message')?.textContent?.trim()).toBe('Created new user');
+    expect(message()).toBe('Їжак Doe created');
   });
 
   it('deletes the selected user even if its username was edited', async () => {
@@ -132,7 +141,7 @@ describe('MainPageComponent (users table + form)', () => {
     await step(1000);
     expect(rows().length).toBe(11);
     expect(el().textContent).not.toContain('mperry1992 ');
-    expect(el().querySelector('.message')?.textContent?.trim()).toBe('User deleted');
+    expect(message()).toBe('Matthew Perry deleted');
   });
 
   it('keeps the form open with the typed data when the username is taken', async () => {
@@ -144,9 +153,8 @@ describe('MainPageComponent (users table + form)', () => {
     button('Save').click();
     await step(0);
 
-    const message = el().querySelector('.message div');
-    expect(message?.classList).toContain('message--error');
-    expect(message?.textContent?.trim()).toBe('Username mperry1992 is already taken');
+    expect(el().querySelector('.message__text--error')).not.toBeNull();
+    expect(message()).toBe('Username mperry1992 is already taken');
     expect(el().querySelector('.field__error')?.textContent).toContain('already taken');
     expect(input('lastName').value).toBe('Changed');
     expect(button('Save').disabled).toBe(true);
@@ -160,7 +168,7 @@ describe('MainPageComponent (users table + form)', () => {
     await step(1000);
     expect(el().querySelector('app-edit-create-form')).toBeNull();
     expect(rows()[2].textContent).toContain('mperry1777');
-    expect(el().querySelector('.message')?.textContent?.trim()).toBe('User info updated');
+    expect(message()).toBe('Tomasz Changed updated');
   });
 
   it('closing the form hides its error message', async () => {
@@ -172,7 +180,7 @@ describe('MainPageComponent (users table + form)', () => {
     await step(0);
     el().querySelector<HTMLButtonElement>('.user-form__btn--close')!.click();
     await step(0);
-    expect(el().querySelector('.message')).toBeNull();
+    expect(message()).toBe('');
   });
 
   it('moves focus into the form and returns it to the row; Escape closes the form', async () => {

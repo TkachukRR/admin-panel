@@ -1,0 +1,36 @@
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  &__field {
+    padding: 11px 14px;
+    border: 1px solid var(--border-input);
+    border-radius: var(--radius);
+    background-color: var(--bg-component);
+    color: var(--txt-primary);
+
+    &:focus {
+      outline: 2px solid var(--bg-btn-primary);
+      outline-offset: -1px;
+    }
+
+    &--search {
+      flex: 0 1 320px;
+    }
+  }
+
+  &__result {
+    color: var(--txt-secondary);
+  }
+}
+
+@media (max-width: 600px) {
+  .tools__field,
+  .tools__field--search {
+    flex: 1 0 100%;
+    font-size: 16px;
+  }
+}

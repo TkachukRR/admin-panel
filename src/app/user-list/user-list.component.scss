@@ -94,6 +94,35 @@
   }
 }
 
+// Buttons that look like text: column headers and "Clear filters".
+.table__sort,
+.table__reset {
+  border: none;
+  background: none;
+  color: inherit;
+  font-weight: var(--weight-L);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--txt-primary);
+  }
+}
+
+.table__sort {
+  padding: 4px 0;
+}
+
+.table__reset {
+  margin-top: 8px;
+  padding: 8px;
+  color: var(--bg-btn-primary);
+}
+
+th[aria-sort] .table__sort {
+  color: var(--bg-btn-primary);
+}
+
 .badge {
   padding: 5px 10px;
   border-radius: 6px;
@@ -118,12 +147,26 @@
     background: none;
     box-shadow: none;
 
+    // The column headers stay as a row of sort buttons.
     &__head {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
+      position: static;
+      border: none;
+      background: none;
+    }
+
+    &__row--header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      padding: 0 0 12px;
+    }
+
+    &__item--head {
+      padding: 0;
+    }
+
+    &__sort {
+      padding: 6px 0;
     }
 
     &__row--body {

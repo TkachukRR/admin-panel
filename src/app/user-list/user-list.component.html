@@ -1,17 +1,19 @@
 <div #tools class="tools" role="search">
   <input
+    #search
     class="tools__field tools__field--search"
     type="search"
     placeholder="Search by name, username or email"
     aria-label="Search users"
     [value]="query()"
-    (input)="query.set($any($event.target).value)"
+    (input)="query.set(search.value)"
   />
   <select
+    #typeSelect
     class="tools__field"
     aria-label="Filter by type"
     [value]="typeFilter()"
-    (change)="typeFilter.set($any($event.target).value)"
+    (change)="typeFilter.set(typeSelect.value)"
   >
     <option value="">All types</option>
     @for (type of userTypes; track type) {
@@ -50,61 +52,61 @@
     </tr>
   </thead>
   <tbody class="table__body">
-    @for (user of loaded() ? pageUsers() : skeletonElements; track user.nick ?? $index) {
-      <tr
-        class="table__row table__row--body"
-        [ngClass]="{ 'table__row--selected': selectedUser() === user.nick }"
-        [attr.tabindex]="loaded() ? 0 : null"
-        (click)="onSelected(user.nick)"
-        (keydown.enter)="onSelected(user.nick)"
-        (keydown.space)="$event.preventDefault(); onSelected(user.nick)"
-      >
-        <td class="table__item--body">
-          <div class="table__item--text" [ngClass]="{ skeleton: !loaded() }">
-            @if (loaded()) {
+    @if (!loaded()) {
+      @for (row of skeletonRows; track row) {
+        <tr class="table__row table__row--body">
+          @for (column of columns; track column.key) {
+            <td class="table__item--body"><div class="table__item--text skeleton"></div></td>
+          }
+        </tr>
+      }
+    } @else {
+      @for (user of pageUsers(); track user.nick) {
+        <tr
+          class="table__row table__row--body"
+          [class.table__row--selected]="selectedNick() === user.nick"
+          tabindex="0"
+          (click)="onSelected(user.nick)"
+          (keydown.enter)="onSelected(user.nick)"
+          (keydown.space)="$event.preventDefault(); onSelected(user.nick)"
+        >
+          <td class="table__item--body">
+            <div class="table__item--text">
               <span class="table__avatar" aria-hidden="true"
                 >{{ user.firstName[0] }}{{ user.lastName[0] }}</span
               >
-            }
-            <span>{{ user.nick }}</span>
-          </div>
-        </td>
-        <td class="table__item--body">
-          <div class="table__item--text" [ngClass]="{ skeleton: !loaded() }">
-            {{ user.firstName | titlecase }}
-          </div>
-        </td>
-        <td class="table__item--body">
-          <div class="table__item--text" [ngClass]="{ skeleton: !loaded() }">
-            {{ user.lastName | titlecase }}
-          </div>
-        </td>
-        <td class="table__item--body">
-          <div class="table__item--text" [ngClass]="{ skeleton: !loaded() }">
-            {{ user.email }}
-          </div>
-        </td>
-        <td class="table__item--body">
-          <div class="table__item--text" [ngClass]="{ skeleton: !loaded() }">
-            @if (loaded()) {
+              <span>{{ user.nick }}</span>
+            </div>
+          </td>
+          <td class="table__item--body">
+            <div class="table__item--text">{{ user.firstName | titlecase }}</div>
+          </td>
+          <td class="table__item--body">
+            <div class="table__item--text">{{ user.lastName | titlecase }}</div>
+          </td>
+          <td class="table__item--body">
+            <div class="table__item--text">{{ user.email }}</div>
+          </td>
+          <td class="table__item--body">
+            <div class="table__item--text">
               <span class="badge" [class.badge--admin]="user.type === UserType.Administrator">{{
                 user.type
               }}</span>
+            </div>
+          </td>
+        </tr>
+      } @empty {
+        <tr class="table__row--empty">
+          <td class="table__empty">
+            @if (users().length) {
+              <p>No users match your search.</p>
+              <button type="button" class="table__reset" (click)="onReset()">Clear filters</button>
+            } @else {
+              No users yet. Use "Create User" to add the first one.
             }
-          </div>
-        </td>
-      </tr>
-    } @empty {
-      <tr class="table__row--empty">
-        <td class="table__empty">
-          @if (users().length) {
-            <p>No users match your search.</p>
-            <button type="button" class="table__reset" (click)="onReset()">Clear filters</button>
-          } @else {
-            No users yet. Use "Create User" to add the first one.
-          }
-        </td>
-      </tr>
+          </td>
+        </tr>
+      }
     }
   </tbody>
 </table>

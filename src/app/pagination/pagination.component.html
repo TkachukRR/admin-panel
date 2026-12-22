@@ -2,12 +2,13 @@
   <label class="pagination__size">
     Rows per page
     <select
+      #size
       class="pagination__select"
       [value]="pageSize()"
-      (change)="pageSize.set(+$any($event.target).value)"
+      (change)="pageSize.set(+size.value)"
     >
-      @for (size of pageSizes; track size) {
-        <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+      @for (option of pageSizes; track option) {
+        <option [value]="option" [selected]="option === pageSize()">{{ option }}</option>
       }
     </select>
   </label>

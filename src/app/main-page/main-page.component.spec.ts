@@ -41,9 +41,13 @@ describe('MainPageComponent (users table + form)', () => {
 
     await step(2000);
     expect(rows().length).toBe(10);
-    expect(rows()[0].textContent?.replace(/\s+/g, ' ').trim()).toBe(
-      'MPmperry1992 Matthew Perry matthew.perry@example.com Administrator'
-    );
+    expect([...rows()[0].querySelectorAll('td')].map(cell => cell.textContent?.trim())).toEqual([
+      'MPmperry1992',
+      'Matthew',
+      'Perry',
+      'matthew.perry@example.com',
+      'Administrator',
+    ]);
     expect(el().querySelector('.users__count')?.textContent).toBe(
       '48 total: 13 administrators, 35 drivers'
     );

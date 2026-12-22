@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MainPageComponent } from './main-page.component';
+import { StorageService } from '../services/storage.service';
 import { UsersService } from '../services/users.service';
+import { of } from 'rxjs';
 
 describe('MainPageComponent (users table + form)', () => {
   let fixture: ComponentFixture<MainPageComponent>;
@@ -226,8 +228,9 @@ describe('MainPageComponent (users table + form)', () => {
   });
 
   it('shows an empty state, not skeletons, when there are no users', async () => {
-    await step(2000);
-    TestBed.inject(UsersService).allUsers.set([]);
+    TestBed.resetTestingModule();
+    vi.spyOn(TestBed.inject(StorageService), 'getAll').mockReturnValue(of([]));
+    fixture = TestBed.createComponent(MainPageComponent);
     fixture.detectChanges();
     expect(el().querySelector('.skeleton')).toBeNull();
     expect(el().querySelector('.table__empty')?.textContent).toContain('No users yet');

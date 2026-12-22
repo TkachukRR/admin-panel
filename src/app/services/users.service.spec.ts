@@ -1,26 +1,14 @@
-import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { MessageService } from './message.service';
 import { UsersService } from './users.service';
 import { UserType } from '../enums/user-type';
 import { MessageType } from '../enums/message-type';
 import { User } from '../interfaces/user';
 import { UsernameTakenError } from './username-taken.error';
 
-// Angular 16 runs effects (and so toObservable()) during a component's change detection.
-@Component({
-  template: '',
-  changeDetection: ChangeDetectionStrategy.OnPush,
-})
-class EffectFlushHostComponent {}
-
 describe('UsersService', () => {
   let service: UsersService;
-
-  beforeEach(() =>
-    TestBed.configureTestingModule({
-      imports: [EffectFlushHostComponent],
-    })
-  );
+  let messages: MessageService;
 
   afterEach(() => vi.useRealTimers());
 
@@ -28,6 +16,7 @@ describe('UsersService', () => {
   const createService = () => {
     vi.useFakeTimers();
     service = TestBed.inject(UsersService);
+    messages = TestBed.inject(MessageService);
   };
 
   it('loads all users and maps API fields to the User model', () => {
@@ -48,34 +37,30 @@ describe('UsersService', () => {
     expect(service.loaded()).toBe(true);
   });
 
-  it('loads the selected user when selectedName changes', () => {
+  it('loads the selected user when the selection changes', () => {
     createService();
     vi.advanceTimersByTime(2000);
-    service.selectedName.set('tnowak1988');
-    TestBed.createComponent(EffectFlushHostComponent).detectChanges();
+    service.select('tnowak1988');
 
-    expect(service.loadingUserInfo()).toBe(true);
+    expect(service.loadingUser()).toBe(true);
     vi.advanceTimersByTime(1000);
 
-    expect(service.loadingUserInfo()).toBe(false);
-    expect(service.userSelected().nick).toBe('tnowak1988');
-    expect(service.userSelected().type).toBe(UserType.Driver);
+    expect(service.loadingUser()).toBe(false);
+    expect(service.selectedUser()?.nick).toBe('tnowak1988');
+    expect(service.selectedUser()?.type).toBe(UserType.Driver);
     vi.advanceTimersByTime(3000);
   });
 
   it('still loads the next user after a request for a user failed', () => {
     createService();
     vi.advanceTimersByTime(2000);
-    const host = TestBed.createComponent(EffectFlushHostComponent);
-    service.selectedName.set('nobody');
-    host.detectChanges();
-    expect(service.message().info).toBe('User nobody not found');
-    expect(service.loadingUserInfo()).toBe(false);
+    service.select('nobody');
+    expect(messages.message()?.info).toBe('User nobody not found');
+    expect(service.loadingUser()).toBe(false);
 
-    service.selectedName.set('tnowak1988');
-    TestBed.tick();
+    service.select('tnowak1988');
     vi.advanceTimersByTime(1000);
-    expect(service.userSelected().nick).toBe('tnowak1988');
+    expect(service.selectedUser()?.nick).toBe('tnowak1988');
   });
 
   it('createUser and deleteUser update the allUsers signal', () => {
@@ -100,7 +85,7 @@ describe('UsersService', () => {
     service.deleteUser(user.nick).subscribe();
     vi.advanceTimersByTime(1000);
     expect(service.allUsers().some(u => u.nick === 'jdoe12345')).toBe(false);
-    expect(service.message().info).toBe('John Doe deleted');
+    expect(messages.message()?.info).toBe('John Doe deleted');
     vi.advanceTimersByTime(3000);
   });
 
@@ -114,14 +99,14 @@ describe('UsersService', () => {
     service.createUser({ ...existing }).subscribe(observer);
     expect(failed[0]).toBeInstanceOf(UsernameTakenError);
     expect(service.saving()).toBe(false);
-    expect(service.message()).toEqual({
+    expect(messages.message()).toEqual({
       type: MessageType.error,
       info: `Username ${existing.nick} is already taken`,
     });
     expect(service.allUsers().length).toBe(48);
 
     service.deleteUser('nobody').subscribe(observer);
-    expect(service.message()).toEqual({ type: MessageType.error, info: 'User nobody not found' });
+    expect(messages.message()).toEqual({ type: MessageType.error, info: 'User nobody not found' });
   });
 
   it('refuses to rename a user to a username that is taken', () => {
@@ -132,7 +117,7 @@ describe('UsersService', () => {
     service
       .updateUser(first.nick, { ...first, nick: second.nick })
       .subscribe({ error: () => undefined });
-    expect(service.message().type).toBe(MessageType.error);
+    expect(messages.message()?.type).toBe(MessageType.error);
     expect(service.allUsers()[0].nick).toBe(first.nick);
   });
 
@@ -147,8 +132,20 @@ describe('UsersService', () => {
     vi.advanceTimersByTime(1000); // second message, 2000 after the first
 
     vi.advanceTimersByTime(1100); // the first timer must not have hidden it
-    expect(service.message().info).toBe('Olena Kovalenko deleted');
+    expect(messages.message()?.info).toBe('Olena Kovalenko deleted');
     vi.advanceTimersByTime(1900); // hidden 3 s after it appeared
-    expect(service.message()).toEqual({});
+    expect(messages.message()).toBeNull();
+  });
+
+  it('drops the answer for a user that is no longer selected', () => {
+    createService();
+    vi.advanceTimersByTime(2000);
+    service.select('tnowak1988');
+    vi.advanceTimersByTime(500);
+    service.clearSelection();
+    expect(service.loadingUser()).toBe(false);
+
+    vi.advanceTimersByTime(1000);
+    expect(service.selectedUser()).toBeNull();
   });
 });

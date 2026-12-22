@@ -52,12 +52,12 @@
     }
     <!-- Always in the page, so screen readers announce every new message. -->
     <div class="message" role="status">
-      @if (message().info) {
+      @if (message(); as message) {
         <div
           class="message__text"
-          [class.message__text--error]="message().type === MessageType.error"
+          [class.message__text--error]="message.type === MessageType.error"
         >
-          {{ message().info }}
+          {{ message.info }}
         </div>
       }
     </div>

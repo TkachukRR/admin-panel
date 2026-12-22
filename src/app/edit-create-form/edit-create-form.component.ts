@@ -43,17 +43,17 @@ export class EditCreateFormComponent {
   /** Emitted when the request succeeded and the form is no longer needed. */
   public readonly closed = output<void>();
 
-  protected readonly selectedName = this.usersService.selectedName;
-  protected readonly loading = this.usersService.loadingUserInfo;
+  protected readonly selectedNick = this.usersService.selectedNick;
+  protected readonly loading = this.usersService.loadingUser;
   protected readonly saving = this.usersService.saving;
-  private readonly selectedUser = this.usersService.userSelected;
+  private readonly selectedUser = this.usersService.selectedUser;
 
-  protected readonly isNew = computed(() => !this.selectedName());
+  protected readonly isNew = computed(() => this.selectedNick() === null);
   protected readonly title = computed(() => {
     if (this.isNew()) return 'Create new user';
-    if (this.loading()) return 'Edit user';
+    const user = this.loading() ? null : this.selectedUser();
 
-    return `${this.selectedUser().firstName} ${this.selectedUser().lastName}`;
+    return user ? `${user.firstName} ${user.lastName}` : 'Edit user';
   });
   /** Hidden again for every next user. */
   protected readonly passwordVisible = linkedSignal({
@@ -61,7 +61,7 @@ export class EditCreateFormComponent {
     computation: () => false,
   });
   protected readonly confirmingDelete = linkedSignal({
-    source: this.selectedName,
+    source: this.selectedNick,
     computation: () => false,
   });
 
@@ -94,9 +94,11 @@ export class EditCreateFormComponent {
 
   constructor() {
     effect(() => {
+      // Until the next user arrives the old values stay, blurred.
+      if (this.loading()) return;
       const user = this.selectedUser();
       // reset() also clears the errors left from the previous user.
-      this.userForm.reset({ ...user, repeatPassword: user.password });
+      this.userForm.reset({ ...user, repeatPassword: user?.password });
     });
     // The confirmation replaces the button that had focus, so focus moves to the safe choice.
     effect(() => this.cancelButton()?.nativeElement.focus());
@@ -117,15 +119,15 @@ export class EditCreateFormComponent {
     if (this.userForm.invalid || !type || this.saving() || this.loading()) return;
 
     const user: User = { ...fields, type };
+    const nick = this.selectedNick();
     this.closeOnSuccess(
-      this.isNew()
-        ? this.usersService.createUser(user)
-        : this.usersService.updateUser(this.selectedName(), user)
+      nick === null ? this.usersService.createUser(user) : this.usersService.updateUser(nick, user)
     );
   }
 
   protected onDelete(): void {
-    this.closeOnSuccess(this.usersService.deleteUser(this.selectedName()));
+    const nick = this.selectedNick();
+    if (nick !== null) this.closeOnSuccess(this.usersService.deleteUser(nick));
   }
 
   protected onCancelDelete(): void {

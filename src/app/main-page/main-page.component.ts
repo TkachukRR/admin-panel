@@ -10,8 +10,8 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
+import { MessageService } from '../services/message.service';
 import { UsersService } from '../services/users.service';
-import { User } from '../interfaces/user';
 import { MessageType } from '../enums/message-type';
 import { UserType } from '../enums/user-type';
 import { UserListComponent } from '../user-list/user-list.component';
@@ -25,61 +25,61 @@ import { EditCreateFormComponent } from '../edit-create-form/edit-create-form.co
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MainPageComponent {
-  public _userService = inject(UsersService);
-  private selectedUser = this._userService.userSelected;
-  public selectedUserName = this._userService.selectedName;
-  public message = this._userService.message;
+  private readonly usersService = inject(UsersService);
+  private readonly messageService = inject(MessageService);
+  private readonly injector = inject(Injector);
 
-  public saving = this._userService.saving;
+  protected readonly message = this.messageService.message;
+  protected readonly saving = this.usersService.saving;
+  private readonly selectedNick = this.usersService.selectedNick;
 
-  public summary = computed(() => {
-    if (!this._userService.loaded()) return 'Loading…';
-    const users = this._userService.allUsers();
+  protected readonly summary = computed(() => {
+    if (!this.usersService.loaded()) return 'Loading…';
+    const users = this.usersService.allUsers();
     const admins = users.filter(user => user.type === UserType.Administrator).length;
     return `${users.length} total: ${admins} administrators, ${users.length - admins} drivers`;
   });
 
-  public formVisible = signal(false);
-  public formOpen = computed(() => this.formVisible() || !!this.selectedUserName());
+  private readonly creating = signal(false);
+  protected readonly formOpen = computed(() => this.creating() || this.selectedNick() !== null);
 
-  private _injector = inject(Injector);
-  private panel = viewChild<ElementRef<HTMLElement>>('panel');
-  private createButton = viewChild.required<ElementRef<HTMLElement>>('createButton');
+  private readonly panel = viewChild<ElementRef<HTMLElement>>('panel');
+  private readonly createButton = viewChild.required<ElementRef<HTMLElement>>('createButton');
   /** What had focus when the form opened: a table row or "Create User". */
   private opener: Element | null = null;
 
-  // On a phone the form covers the page, so focus moves into it when it opens.
-  private _focusPanel = effect(() => {
-    const panel = this.panel()?.nativeElement;
-    if (!panel) return;
-    this.opener = document.activeElement;
-    panel.focus({ preventScroll: true });
-  });
+  constructor() {
+    // On a phone the form covers the page, so focus moves into it when it opens.
+    effect(() => {
+      const panel = this.panel()?.nativeElement;
+      if (!panel) return;
+      this.opener = document.activeElement;
+      panel.focus({ preventScroll: true });
+    });
+  }
 
-  public onCreateUser() {
+  protected onCreateUser(): void {
     // Already creating: keep what is typed.
-    if (this.formVisible() && !this.selectedUserName()) return;
+    if (this.creating() && this.selectedNick() === null) return;
 
-    this._userService.clearError();
-    this.selectedUserName.set('');
-    this.selectedUser.set({} as User);
-    this.formVisible.set(true);
+    this.messageService.clearError();
+    this.usersService.clearSelection();
+    this.creating.set(true);
   }
 
-  public onClose() {
-    this._userService.clearError();
-    this.selectedUserName.set('');
-    this.selectedUser.set({} as User);
-    this.formVisible.set(false);
-    afterNextRender(() => this.returnFocus(), { injector: this._injector });
+  protected onClose(): void {
+    this.messageService.clearError();
+    this.usersService.clearSelection();
+    this.creating.set(false);
+    afterNextRender(() => this.returnFocus(), { injector: this.injector });
   }
 
-  public onEscape() {
+  protected onEscape(): void {
     if (!this.saving()) this.onClose();
   }
 
   /** The row may be gone after a save or a delete; then "Create User" gets focus. */
-  private returnFocus() {
+  private returnFocus(): void {
     const row = this.opener instanceof HTMLTableRowElement && this.opener.isConnected;
     const target = row ? (this.opener as HTMLElement) : this.createButton().nativeElement;
     target.focus({ preventScroll: true });
